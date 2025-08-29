@@ -131,6 +131,25 @@ const serviceInfo = {
 
 // DOM Elements
 let chatWidget, chatToggle, chatMessages, chatInput, contactForm;
+let voiceAgent, voiceToggle, voiceMicBtn, voiceStatusText, voiceTranscript;
+
+// Voice AI Configuration
+const VOICE_CONFIG = {
+    // Speech Recognition
+    recognition: null,
+    isListening: false,
+    
+    // Speech Synthesis
+    synthesis: window.speechSynthesis,
+    speaking: false,
+    
+    // Voice Settings
+    voiceSettings: {
+        rate: 1.0,
+        pitch: 1.0,
+        volume: 1.0
+    }
+};
 
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', function() {
@@ -140,6 +159,13 @@ document.addEventListener('DOMContentLoaded', function() {
     chatMessages = document.getElementById('chatMessages');
     chatInput = document.getElementById('chatInput');
     contactForm = document.getElementById('contactForm');
+    
+    // Initialize Voice AI elements
+    voiceAgent = document.getElementById('voiceAgent');
+    voiceToggle = document.getElementById('voiceToggle');
+    voiceMicBtn = document.getElementById('voiceMicBtn');
+    voiceStatusText = document.getElementById('voiceStatusText');
+    voiceTranscript = document.getElementById('voiceTranscript');
 
     // Initialize all features
     initializeFormHandling();
@@ -150,6 +176,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeIntersectionObserver();
     initializeStatisticsAnimation();
     initializeCalendlyWidget();
+    initializeVoiceAI();
     
     // Show welcome notification
     setTimeout(() => {
@@ -157,7 +184,15 @@ document.addEventListener('DOMContentLoaded', function() {
     }, 2000);
 });
 
-// Enhanced AI Chat Functions
+// Enhanced AI Chat Functions with Dynamic Conversations
+let conversationContext = {
+    lastService: null,
+    userGoals: [],
+    conversationStage: 'greeting',
+    questionsAsked: 0,
+    userPreferences: {}
+};
+
 function generateAIResponse(message) {
     if (!message || message.trim() === '') {
         return "I'd love to help you! Please tell me more about what you're looking for.";
@@ -165,38 +200,314 @@ function generateAIResponse(message) {
 
     const lowerMessage = message.toLowerCase();
     
-    // Check for service-specific keywords
+    // Update conversation context
+    updateConversationContext(message);
+    
+    // Dynamic greeting responses
+    if (isGreeting(lowerMessage)) {
+        return getDynamicGreeting();
+    }
+    
+    // Check for service-specific keywords with enhanced responses
     for (const [serviceKey, service] of Object.entries(serviceInfo)) {
-        const keywords = [
-            serviceKey,
-            service.title.toLowerCase(),
-            ...service.description.toLowerCase().split(' ')
-        ];
-        
-        if (keywords.some(keyword => lowerMessage.includes(keyword))) {
-            return getRandomResponse(service.aiResponses);
+        if (isServiceRelated(lowerMessage, serviceKey, service)) {
+            conversationContext.lastService = serviceKey;
+            return getServiceResponse(serviceKey, service, message);
         }
     }
-
-    // General responses based on message content
-    if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey')) {
-        return "Hello! Welcome to The Billion Dollar Hub. I'm here to help you discover how we can serve you with excellence and Kingdom purpose. What area interests you most?";
-    }
     
-    if (lowerMessage.includes('help') || lowerMessage.includes('support')) {
-        return "I'm here to help! I can assist you with information about our services, schedule consultations, or answer any questions. What would you like to know?";
-    }
-    
+    // Handle specific questions and requests
     if (lowerMessage.includes('price') || lowerMessage.includes('cost') || lowerMessage.includes('fee')) {
-        return "I'd be happy to discuss pricing for our services! The best way is to schedule a consultation where we can tailor solutions to your specific needs. Would you like to book a call?";
+        return getPricingResponse();
     }
     
     if (lowerMessage.includes('schedule') || lowerMessage.includes('book') || lowerMessage.includes('appointment')) {
-        return "Perfect! I can help you schedule a consultation. You can either use our booking system or I can connect you directly. Would you like to open our calendar?";
+        return getSchedulingResponse();
     }
+    
+    if (lowerMessage.includes('experience') || lowerMessage.includes('background') || lowerMessage.includes('qualifications')) {
+        return getExperienceResponse();
+    }
+    
+    if (lowerMessage.includes('testimonial') || lowerMessage.includes('review') || lowerMessage.includes('success story')) {
+        return getTestimonialResponse();
+    }
+    
+    if (lowerMessage.includes('process') || lowerMessage.includes('how it works') || lowerMessage.includes('steps')) {
+        return getProcessResponse();
+    }
+    
+    if (lowerMessage.includes('time') || lowerMessage.includes('duration') || lowerMessage.includes('how long')) {
+        return getTimelineResponse();
+    }
+    
+    if (lowerMessage.includes('guarantee') || lowerMessage.includes('refund') || lowerMessage.includes('satisfaction')) {
+        return getGuaranteeResponse();
+    }
+    
+    // Handle follow-up questions based on context
+    if (conversationContext.lastService) {
+        return getFollowUpResponse(conversationContext.lastService, message);
+    }
+    
+    // Default dynamic response
+    return getDefaultResponse(message);
+}
 
-    // Default response
-    return "Thank you for your message! I'd love to help you find the perfect service for your needs. Could you tell me more about what you're looking to achieve?";
+function updateConversationContext(message) {
+    const lowerMessage = message.toLowerCase();
+    
+    // Track user goals
+    if (lowerMessage.includes('goal') || lowerMessage.includes('want to') || lowerMessage.includes('looking to')) {
+        conversationContext.userGoals.push(message);
+    }
+    
+    // Track preferences
+    if (lowerMessage.includes('prefer') || lowerMessage.includes('like') || lowerMessage.includes('favorite')) {
+        conversationContext.userPreferences[conversationContext.lastService] = message;
+    }
+    
+    // Update conversation stage
+    if (conversationContext.questionsAsked < 3) {
+        conversationContext.conversationStage = 'discovery';
+    } else {
+        conversationContext.conversationStage = 'solution';
+    }
+    
+    conversationContext.questionsAsked++;
+}
+
+function isGreeting(message) {
+    const greetings = ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening', 'what\'s up', 'howdy'];
+    return greetings.some(greeting => message.includes(greeting));
+}
+
+function isServiceRelated(message, serviceKey, service) {
+    const keywords = [
+        serviceKey,
+        service.title.toLowerCase(),
+        ...service.description.toLowerCase().split(' '),
+        ...getServiceKeywords(serviceKey)
+    ];
+    
+    return keywords.some(keyword => message.includes(keyword));
+}
+
+function getServiceKeywords(serviceKey) {
+    const keywordMap = {
+        faith: ['spiritual', 'ministry', 'church', 'god', 'jesus', 'prayer', 'bible', 'faith', 'worship', 'discipleship'],
+        music: ['music', 'song', 'mixing', 'collaboration', 'feature', 'recording', 'studio', 'production', 'artist', 'beat'],
+        insurance: ['insurance', 'protection', 'life insurance', 'family', 'secure', 'coverage', 'policy', 'premium', 'claim'],
+        fitness: ['fitness', 'workout', 'health', 'training', 'exercise', 'gym', 'weight', 'nutrition', 'wellness', 'diet'],
+        coaching: ['coaching', 'mentoring', 'consulting', 'business', 'life coach', 'advice', 'strategy', 'development'],
+        web: ['website', 'web', 'digital', 'online', 'presence', 'site', 'development', 'design', 'app', 'platform'],
+        speaking: ['speaking', 'speech', 'event', 'presentation', 'talk', 'speaker', 'keynote', 'motivation', 'inspiration'],
+        content: ['content', 'video', 'social media', 'editing', 'post', 'youtube', 'tiktok', 'instagram', 'marketing'],
+        support: ['support', 'help', 'assistance', 'ticket to work', 'disability', 'aid', 'service', 'care']
+    };
+    
+    return keywordMap[serviceKey] || [];
+}
+
+function getDynamicGreeting() {
+    const greetings = [
+        "Hello! 👋 Welcome to The Billion Dollar Hub! I'm excited to help you discover how we can serve you with excellence and Kingdom purpose. What brings you here today?",
+        "Hi there! 🌟 Welcome to Davidking's Kingdom-centered ecosystem. I'm here to guide you through our services and help you find the perfect solution. What area interests you most?",
+        "Hey! 👑 Welcome to The Billion Dollar Hub! I'm your AI assistant, ready to help you explore our services and connect you with Davidking's expertise. What can I help you with today?",
+        "Greetings! ✨ Welcome to The Billion Dollar Hub! I'm here to serve you and help you discover how we can transform your life and business. What's on your mind?"
+    ];
+    
+    return getRandomResponse(greetings);
+}
+
+function getServiceResponse(serviceKey, service, message) {
+    const responses = {
+        faith: [
+            "Amazing! 🙏 Faith and ministry are at the heart of everything we do. Davidking specializes in Kingdom-centered coaching that transforms lives. What specific area of spiritual growth are you looking to develop?",
+            "Wonderful! ✝️ Spiritual guidance is so important. Davidking has helped countless people deepen their faith and ministry impact. Are you looking for personal discipleship, ministry strategy, or spiritual development?",
+            "Fantastic! 🌟 Faith is the foundation of everything. Davidking's ministry coaching combines biblical wisdom with practical strategies. What's your current spiritual journey like?"
+        ],
+        music: [
+            "Excellent! 🎵 Music has the power to transform hearts and minds! Davidking is a talented musician and producer. Are you looking for collaboration, production, songwriting, or performance coaching?",
+            "Awesome! 🎶 Music is such a powerful ministry tool! Davidking can help you develop your musical gifts and create impactful content. What type of music project are you working on?",
+            "Perfect! 🎼 Music ministry is incredible! Davidking specializes in helping artists create Kingdom-focused content. Are you looking for production, features, or creative direction?"
+        ],
+        insurance: [
+            "Great choice! 🛡️ Protecting what matters most is crucial. Davidking helps families secure their future with comprehensive insurance solutions. What type of protection are you looking for?",
+            "Smart thinking! 💪 Insurance gives you peace of mind. Davidking specializes in finding the right coverage for your unique situation. What's your current insurance status?",
+            "Excellent! 🏠 Protection planning is so important. Davidking can help you find the perfect insurance solution for your family. What specific coverage do you need?"
+        ],
+        fitness: [
+            "Fantastic! 💪 Your health is your wealth! Davidking is passionate about helping people transform their lives through fitness and nutrition. What are your current fitness goals?",
+            "Amazing! 🏃‍♂️ Physical wellness is crucial for overall success! Davidking creates personalized fitness and nutrition plans. What's your current fitness level and what do you want to achieve?",
+            "Excellent! 🥗 Health and fitness are foundational! Davidking specializes in sustainable wellness programs. What area of health would you like to focus on?"
+        ],
+        coaching: [
+            "Outstanding! 🚀 Coaching can accelerate your growth exponentially! Davidking is a master at helping people break through limitations. What area of your life are you looking to transform?",
+            "Perfect! 💎 Coaching is the fastest path to success! Davidking has helped countless people achieve their dreams. What's your biggest challenge right now?",
+            "Excellent! 🌟 Transformation starts with the right guidance! Davidking specializes in personal and business coaching. What's holding you back from your goals?"
+        ],
+        web: [
+            "Brilliant! 💻 Your online presence is crucial for success! Davidking creates powerful websites that drive results. What type of website or web application do you need?",
+            "Smart choice! 🌐 Digital presence is everything today! Davidking builds custom websites that capture your vision. What's your vision for your online platform?",
+            "Perfect! 🚀 Web development can transform your business! Davidking specializes in creating impactful digital solutions. What functionality are you looking for?"
+        ],
+        speaking: [
+            "Incredible! 🎤 Your voice has power to inspire! Davidking is a dynamic speaker who moves audiences. What type of speaking opportunity are you looking for?",
+            "Amazing! 🗣️ Public speaking can amplify your message! Davidking delivers powerful, Kingdom-centered presentations. What's your speaking goal?",
+            "Fantastic! 🎭 Speaking engagements create lasting impact! Davidking can help you develop your speaking skills. What topics are you passionate about sharing?"
+        ],
+        content: [
+            "Excellent! 📱 Content is king in the digital age! Davidking creates engaging content that connects with audiences. What type of content are you looking to create?",
+            "Perfect! 🎬 Quality content builds your brand! Davidking specializes in video production and social media content. What's your content strategy?",
+            "Great choice! 📹 Content creation drives engagement! Davidking helps you develop compelling digital content. What platforms are you focusing on?"
+        ],
+        support: [
+            "Wonderful! 🤝 Every successful person needs great support! Davidking provides comprehensive support services. What type of assistance do you need?",
+            "Smart thinking! 💼 Support services free you up to focus on what matters! Davidking can help streamline your operations. What's taking up too much of your time?",
+            "Excellent! 🎯 Support is the foundation of success! Davidking offers specialized assistance for various needs. What administrative tasks are overwhelming you?"
+        ]
+    };
+    
+    return getRandomResponse(responses[serviceKey] || service.aiResponses);
+}
+
+function getPricingResponse() {
+    const responses = [
+        "Great question! 💰 Our pricing is customized to your specific needs and goals. The best way to get accurate pricing is through a personalized consultation where we can tailor solutions just for you. Would you like to schedule a call to discuss your specific situation?",
+        "Excellent question! 💎 We believe in value-based pricing that reflects the transformation you'll experience. Each service is priced according to the value and results you'll receive. Let's schedule a consultation to discuss your specific needs and investment options.",
+        "Smart thinking! 🎯 Pricing varies based on your specific goals and the level of support you need. We offer different packages to fit various budgets and timelines. Would you like to book a consultation to explore your options?"
+    ];
+    
+    return getRandomResponse(responses);
+}
+
+function getSchedulingResponse() {
+    const responses = [
+        "Perfect! 📅 I'd love to help you schedule a consultation with Davidking. You can use our booking system to pick a time that works for you, or I can connect you directly. What's your preferred way to schedule?",
+        "Excellent! 🗓️ Scheduling is easy! You can book directly through our calendar system, or I can help you find a time that works. Davidking is flexible and can accommodate your schedule. When would you like to connect?",
+        "Great! ⏰ Let's get you scheduled! You can choose from available time slots in our booking system, or I can help coordinate a time that works for both of you. What's your availability like?"
+    ];
+    
+    return getRandomResponse(responses);
+}
+
+function getExperienceResponse() {
+    const responses = [
+        "Excellent question! 🌟 Davidking has over a decade of experience across multiple industries - from ministry and music to business and technology. He's helped hundreds of people achieve their goals and transform their lives. Would you like to hear some specific success stories?",
+        "Great question! 💎 Davidking brings a unique combination of spiritual wisdom, business acumen, and technical expertise. He's successfully coached entrepreneurs, musicians, ministry leaders, and professionals across various fields. What specific area interests you most?",
+        "Fantastic question! 🚀 Davidking's experience spans faith, music, business, technology, and personal development. He's a certified coach, successful entrepreneur, and Kingdom leader with proven results. Would you like to know more about his background in a specific area?"
+    ];
+    
+    return getRandomResponse(responses);
+}
+
+function getTestimonialResponse() {
+    const responses = [
+        "Absolutely! 🌟 We have amazing success stories! One client went from struggling with their faith to leading a thriving ministry. Another transformed their music career and now reaches millions. Would you like to hear about a specific type of transformation?",
+        "Of course! 💎 Our clients have incredible results! We've helped people launch successful businesses, transform their health, and deepen their spiritual lives. What type of success story would inspire you most?",
+        "Definitely! 🚀 We love sharing success stories! From ministry growth to business breakthroughs, our clients achieve amazing results. Would you like to hear about someone in a similar situation to yours?"
+    ];
+    
+    return getRandomResponse(responses);
+}
+
+function getProcessResponse() {
+    const responses = [
+        "Great question! 🔄 Our process is simple but powerful: We start with a discovery call to understand your goals, then create a customized plan, implement it together, and track your progress. What specific service are you interested in learning more about?",
+        "Excellent question! 📋 Our approach is personalized and results-focused: Assessment → Strategy → Implementation → Support → Results. Each step is tailored to your unique situation. Which part of the process interests you most?",
+        "Perfect question! 🎯 Our methodology is proven and adaptable: We begin with understanding your vision, develop a strategic plan, provide ongoing support, and celebrate your wins. What aspect of the process would you like me to explain further?"
+    ];
+    
+    return getRandomResponse(responses);
+}
+
+function getTimelineResponse() {
+    const responses = [
+        "Great question! ⏱️ Timelines vary based on your goals and the service you choose. Some transformations happen quickly (weeks), while others are more comprehensive (months). What's your timeline for achieving your goals?",
+        "Excellent question! 📅 Results typically start showing within the first few weeks, with full transformation taking 3-6 months depending on your commitment and goals. What's your ideal timeline?",
+        "Perfect question! 🎯 We see initial results quickly, with complete transformation typically taking 3-12 months depending on your specific goals and the level of change you're seeking. What's your timeframe?"
+    ];
+    
+    return getRandomResponse(responses);
+}
+
+function getGuaranteeResponse() {
+    const responses = [
+        "Absolutely! ✅ We stand behind our services 100%. If you're not completely satisfied with your results, we'll work with you until you are. Your success and satisfaction are our top priorities. What specific concerns do you have?",
+        "Definitely! 🛡️ We offer satisfaction guarantees on all our services. We're committed to your success and will do whatever it takes to help you achieve your goals. What would make you feel confident about moving forward?",
+        "Of course! 💯 We guarantee your satisfaction. If you're not happy with your results, we'll make it right. Your success is our success, and we're committed to delivering value that exceeds your expectations."
+    ];
+    
+    return getRandomResponse(responses);
+}
+
+function getFollowUpResponse(serviceKey, message) {
+    const followUps = {
+        faith: [
+            "That's a great question about faith and ministry! 🙏 What specific aspect of spiritual growth are you most interested in?",
+            "Excellent follow-up! ✝️ How would you describe your current spiritual journey?",
+            "Perfect! 🌟 What's your biggest challenge in your faith walk right now?"
+        ],
+        music: [
+            "Great question about music! 🎵 What type of music do you create or want to create?",
+            "Excellent! 🎶 What's your current level of musical experience?",
+            "Perfect! 🎼 What's your biggest goal with your music?"
+        ],
+        insurance: [
+            "That's an important question about protection! 🛡️ What's your current insurance situation?",
+            "Great follow-up! 💪 What type of coverage are you most concerned about?",
+            "Excellent! 🏠 What's your biggest worry about insurance?"
+        ],
+        fitness: [
+            "That's a great fitness question! 💪 What's your current fitness level?",
+            "Excellent! 🏃‍♂️ What are your biggest fitness goals?",
+            "Perfect! 🥗 What's your biggest challenge with health and fitness?"
+        ],
+        coaching: [
+            "That's a great coaching question! 🚀 What area of your life do you want to transform most?",
+            "Excellent! 💎 What's your biggest obstacle right now?",
+            "Perfect! 🌟 What would success look like for you?"
+        ],
+        web: [
+            "That's a great web development question! 💻 What type of website do you need?",
+            "Excellent! 🌐 What's your vision for your online presence?",
+            "Perfect! 🚀 What functionality is most important to you?"
+        ],
+        speaking: [
+            "That's a great speaking question! 🎤 What type of events do you want to speak at?",
+            "Excellent! 🗣️ What topics are you passionate about sharing?",
+            "Perfect! 🎭 What's your speaking experience level?"
+        ],
+        content: [
+            "That's a great content question! 📱 What type of content do you want to create?",
+            "Excellent! 🎬 What platforms are you focusing on?",
+            "Perfect! 📹 What's your content creation experience?"
+        ],
+        support: [
+            "That's a great support question! 🤝 What type of assistance do you need most?",
+            "Excellent! 💼 What's taking up too much of your time?",
+            "Perfect! 🎯 What would make your life easier?"
+        ]
+    };
+    
+    return getRandomResponse(followUps[serviceKey] || [
+        "That's a great question! 🤔 Can you tell me more about what you're looking for?",
+        "Excellent follow-up! 💡 What specific aspect interests you most?",
+        "Perfect! 🌟 What would be most helpful for you to know?"
+    ]);
+}
+
+function getDefaultResponse(message) {
+    const responses = [
+        `Thank you for sharing that! 🤔 I'd love to help you find the perfect solution. Could you tell me more about what you're looking to achieve?`,
+        `That's interesting! 💡 I want to make sure I understand your needs perfectly. What's your biggest goal right now?`,
+        `Great question! 🌟 Let me help you find the right path. What area of your life or business are you looking to improve?`,
+        `I appreciate you sharing that! ✨ I'm here to help you discover the perfect solution. What's most important to you right now?`,
+        `That's valuable information! 🎯 Let me guide you to the right service. What would success look like for you?`
+    ];
+    
+    return getRandomResponse(responses);
 }
 
 // Enhanced Email Functions
@@ -782,6 +1093,279 @@ const enhancedStyles = `
 const styleSheet = document.createElement('style');
 styleSheet.textContent = enhancedStyles;
 document.head.appendChild(styleSheet);
+
+// Voice AI Functions
+function initializeVoiceAI() {
+    // Initialize speech recognition
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        VOICE_CONFIG.recognition = new SpeechRecognition();
+        
+        // Configure recognition settings
+        VOICE_CONFIG.recognition.continuous = false;
+        VOICE_CONFIG.recognition.interimResults = false;
+        VOICE_CONFIG.recognition.lang = 'en-US';
+        
+        // Set up event listeners
+        VOICE_CONFIG.recognition.onstart = onVoiceStart;
+        VOICE_CONFIG.recognition.onresult = onVoiceResult;
+        VOICE_CONFIG.recognition.onerror = onVoiceError;
+        VOICE_CONFIG.recognition.onend = onVoiceEnd;
+        
+        console.log('🎤 Voice AI initialized successfully!');
+    } else {
+        console.warn('Speech recognition not supported in this browser');
+        showNotification('Voice AI is not supported in your browser. Please use Chrome or Edge.', 'error');
+    }
+}
+
+function toggleVoiceAgent() {
+    if (!voiceAgent) return;
+    
+    const isOpen = voiceAgent.style.display !== 'none';
+    
+    if (isOpen) {
+        closeVoiceAgent();
+    } else {
+        openVoiceAgent();
+    }
+}
+
+function openVoiceAgent() {
+    if (!voiceAgent) return;
+    
+    voiceAgent.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    
+    // Add entrance animation
+    voiceAgent.style.animation = 'slideInUp 0.3s ease';
+    
+    // Update status
+    updateVoiceStatus('Click the microphone to start talking');
+}
+
+function closeVoiceAgent() {
+    if (!voiceAgent) return;
+    
+    // Stop any ongoing recording
+    if (VOICE_CONFIG.isListening) {
+        stopVoiceRecording();
+    }
+    
+    // Stop any ongoing speech
+    if (VOICE_CONFIG.speaking) {
+        VOICE_CONFIG.synthesis.cancel();
+    }
+    
+    voiceAgent.style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+function toggleVoiceRecording() {
+    if (VOICE_CONFIG.isListening) {
+        stopVoiceRecording();
+    } else {
+        startVoiceRecording();
+    }
+}
+
+function startVoiceRecording() {
+    if (!VOICE_CONFIG.recognition) {
+        showNotification('Speech recognition not available', 'error');
+        return;
+    }
+    
+    try {
+        VOICE_CONFIG.recognition.start();
+        VOICE_CONFIG.isListening = true;
+        
+        // Update UI
+        if (voiceMicBtn) {
+            voiceMicBtn.classList.add('recording');
+            voiceMicBtn.innerHTML = '<i class="fas fa-stop"></i>';
+        }
+        
+        // Activate wave animation
+        activateVoiceWaves();
+        
+        updateVoiceStatus('Listening... Speak now!');
+        
+    } catch (error) {
+        console.error('Error starting voice recognition:', error);
+        showNotification('Error starting voice recognition', 'error');
+    }
+}
+
+function stopVoiceRecording() {
+    if (VOICE_CONFIG.recognition && VOICE_CONFIG.isListening) {
+        VOICE_CONFIG.recognition.stop();
+    }
+    
+    VOICE_CONFIG.isListening = false;
+    
+    // Update UI
+    if (voiceMicBtn) {
+        voiceMicBtn.classList.remove('recording');
+        voiceMicBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+    }
+    
+    // Deactivate wave animation
+    deactivateVoiceWaves();
+    
+    updateVoiceStatus('Processing your request...');
+}
+
+function onVoiceStart() {
+    console.log('Voice recognition started');
+    updateVoiceStatus('Listening... Speak now!');
+}
+
+function onVoiceResult(event) {
+    const transcript = event.results[0][0].transcript;
+    const confidence = event.results[0][0].confidence;
+    
+    console.log('Voice transcript:', transcript, 'Confidence:', confidence);
+    
+    // Add user transcript
+    addVoiceTranscript('You: ' + transcript, 'user');
+    
+    // Generate AI response
+    const aiResponse = generateAIResponse(transcript);
+    
+    // Add AI response to transcript
+    addVoiceTranscript('AI: ' + aiResponse, 'ai');
+    
+    // Speak the response
+    speakResponse(aiResponse);
+    
+    updateVoiceStatus('Response generated and spoken');
+}
+
+function onVoiceError(event) {
+    console.error('Voice recognition error:', event.error);
+    
+    let errorMessage = 'Voice recognition error';
+    switch (event.error) {
+        case 'no-speech':
+            errorMessage = 'No speech detected. Please try again.';
+            break;
+        case 'audio-capture':
+            errorMessage = 'Microphone not found. Please check your microphone.';
+            break;
+        case 'not-allowed':
+            errorMessage = 'Microphone access denied. Please allow microphone access.';
+            break;
+        default:
+            errorMessage = 'Voice recognition error. Please try again.';
+    }
+    
+    updateVoiceStatus(errorMessage);
+    showNotification(errorMessage, 'error');
+    
+    // Reset UI
+    if (voiceMicBtn) {
+        voiceMicBtn.classList.remove('recording');
+        voiceMicBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+    }
+    deactivateVoiceWaves();
+}
+
+function onVoiceEnd() {
+    console.log('Voice recognition ended');
+    VOICE_CONFIG.isListening = false;
+    
+    // Reset UI
+    if (voiceMicBtn) {
+        voiceMicBtn.classList.remove('recording');
+        voiceMicBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+    }
+    deactivateVoiceWaves();
+    
+    updateVoiceStatus('Click the microphone to start talking');
+}
+
+function speakResponse(text) {
+    if (!VOICE_CONFIG.synthesis) {
+        console.warn('Speech synthesis not supported');
+        return;
+    }
+    
+    // Cancel any ongoing speech
+    VOICE_CONFIG.synthesis.cancel();
+    
+    const utterance = new SpeechSynthesisUtterance(text);
+    
+    // Configure voice settings
+    utterance.rate = VOICE_CONFIG.voiceSettings.rate;
+    utterance.pitch = VOICE_CONFIG.voiceSettings.pitch;
+    utterance.volume = VOICE_CONFIG.voiceSettings.volume;
+    
+    // Try to use a good voice
+    const voices = VOICE_CONFIG.synthesis.getVoices();
+    const preferredVoice = voices.find(voice => 
+        voice.lang.includes('en') && 
+        (voice.name.includes('Google') || voice.name.includes('Natural'))
+    );
+    
+    if (preferredVoice) {
+        utterance.voice = preferredVoice;
+    }
+    
+    // Set up event handlers
+    utterance.onstart = () => {
+        VOICE_CONFIG.speaking = true;
+        updateVoiceStatus('Speaking response...');
+    };
+    
+    utterance.onend = () => {
+        VOICE_CONFIG.speaking = false;
+        updateVoiceStatus('Click the microphone to start talking');
+    };
+    
+    utterance.onerror = (event) => {
+        console.error('Speech synthesis error:', event);
+        VOICE_CONFIG.speaking = false;
+        updateVoiceStatus('Error speaking response');
+    };
+    
+    // Speak the response
+    VOICE_CONFIG.synthesis.speak(utterance);
+}
+
+function addVoiceTranscript(text, type) {
+    if (!voiceTranscript) return;
+    
+    const transcriptDiv = document.createElement('div');
+    transcriptDiv.className = type;
+    transcriptDiv.textContent = text;
+    
+    voiceTranscript.appendChild(transcriptDiv);
+    
+    // Scroll to bottom
+    voiceTranscript.scrollTop = voiceTranscript.scrollHeight;
+    
+    // Auto-remove old transcripts (keep last 10)
+    const transcripts = voiceTranscript.querySelectorAll('div');
+    if (transcripts.length > 10) {
+        transcripts[0].remove();
+    }
+}
+
+function updateVoiceStatus(message) {
+    if (voiceStatusText) {
+        voiceStatusText.textContent = message;
+    }
+}
+
+function activateVoiceWaves() {
+    const waves = document.querySelectorAll('.wave');
+    waves.forEach(wave => wave.classList.add('active'));
+}
+
+function deactivateVoiceWaves() {
+    const waves = document.querySelectorAll('.wave');
+    waves.forEach(wave => wave.classList.remove('active'));
+}
 
 // Loading animation
 document.body.style.opacity = '0';
