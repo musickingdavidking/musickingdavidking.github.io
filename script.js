@@ -1,183 +1,400 @@
-// Billion Dollar Hub - Enhanced Interactive JavaScript
+// Advanced AI Features Configuration
+const AI_CONFIG = {
+    // EmailJS Configuration (for real email sending)
+    emailjs: {
+        serviceId: 'service_your_service_id', // Replace with your EmailJS service ID
+        templateId: 'template_your_template_id', // Replace with your EmailJS template ID
+        userId: 'user_your_user_id' // Replace with your EmailJS user ID
+    },
+    
+    // AI Chat Configuration
+    aiChat: {
+        apiKey: 'your_openai_api_key', // Replace with your OpenAI API key
+        model: 'gpt-3.5-turbo',
+        maxTokens: 150,
+        temperature: 0.7
+    },
+    
+    // Calendly Configuration
+    calendly: {
+        url: 'https://calendly.com/davidking-consultation/30min'
+    }
+};
 
-// DOM Elements with error handling
-let chatWidget, chatToggle, chatMessages, chatInput, contactForm;
+// Initialize EmailJS
+(function() {
+    emailjs.init(AI_CONFIG.emailjs.userId);
+})();
 
-// Enhanced State Management
-let isChatOpen = false;
-let selectedService = null;
-let isScrolling = false;
-let lastScrollTop = 0;
-
-// Enhanced Service Information Database
+// Enhanced Service Information with AI Responses
 const serviceInfo = {
     faith: {
-        name: "Faith & Ministry",
-        description: "Spiritual guidance and Kingdom-centered coaching",
-        icon: "fas fa-dove",
-        color: "#10b981",
-        responses: [
-            "I'd love to help you on your faith journey! What specific area of spiritual growth are you looking to explore?",
-            "Whether you're seeking discipleship, prayer guidance, or Kingdom-centered coaching, I'm here to serve you.",
-            "Let me connect you with Davidking for personalized spiritual guidance and ministry support."
+        title: "Faith & Ministry",
+        description: "Spiritual guidance, ministry support, and Kingdom-centered coaching.",
+        icon: "fas fa-pray",
+        color: "#7c3aed",
+        aiResponses: [
+            "I'd love to help you with your faith journey! What specific area of ministry or spiritual growth are you looking to develop?",
+            "Kingdom-centered coaching can transform your life and ministry. Would you like to schedule a consultation to discuss your spiritual goals?",
+            "Our faith services include personal coaching, ministry strategy, and spiritual development. What resonates with you most?"
         ]
     },
     music: {
-        name: "Music & Content",
-        description: "Collaboration, mixing, and content creation",
+        title: "Music & Content",
+        description: "Professional music production, content creation, and creative services.",
         icon: "fas fa-music",
-        color: "#8b5cf6",
-        responses: [
-            "Music is such a powerful way to share your message! What type of collaboration are you looking for?",
-            "From mixing and mastering to features and content creation, we can help elevate your sound.",
-            "I'll connect you with Davidking to discuss your music project and creative vision."
+        color: "#00d4ff",
+        aiResponses: [
+            "Music has the power to transform hearts! Are you looking for production, songwriting, or performance coaching?",
+            "Content creation is key in today's digital world. What type of content are you passionate about creating?",
+            "I can help you develop your musical gifts and create impactful content. What's your current creative focus?"
         ]
     },
     insurance: {
-        name: "Insurance & Protection",
-        description: "Life insurance and family protection",
+        title: "Insurance & Protection",
+        description: "Comprehensive insurance solutions for individuals and families.",
         icon: "fas fa-shield-alt",
-        color: "#3b82f6",
-        responses: [
-            "Protecting your family's future is so important! What type of coverage are you looking for?",
-            "We offer life insurance, mortgage protection, and home security solutions.",
-            "Let me schedule a consultation with Davidking to review your protection needs."
+        color: "#06b6d4",
+        aiResponses: [
+            "Protecting what matters most is crucial. What type of insurance coverage are you looking for?",
+            "I can help you find the right protection for your family and assets. What's your current situation?",
+            "Insurance planning is about peace of mind. Let's discuss your protection needs and find the perfect solution."
         ]
     },
     fitness: {
-        name: "Fitness & Health",
-        description: "Online training and wellness programs",
+        title: "Fitness & Health",
+        description: "Personal training, nutrition coaching, and wellness programs.",
         icon: "fas fa-dumbbell",
-        color: "#f59e0b",
-        responses: [
-            "Transform your body, mind, and spirit! What are your fitness goals?",
-            "Our online training programs are designed to fit your lifestyle and schedule.",
-            "I'll connect you with Davidking to create a personalized fitness plan."
+        color: "#10b981",
+        aiResponses: [
+            "Your health is your wealth! What fitness goals are you working towards?",
+            "I can help you create a sustainable fitness and nutrition plan. What's your current fitness level?",
+            "Wellness is about mind, body, and spirit. What area of health would you like to focus on?"
         ]
     },
     coaching: {
-        name: "Coaching & Mentoring",
-        description: "Life coaching and business consulting",
+        title: "Coaching & Mentoring",
+        description: "Personal development, business coaching, and life transformation.",
         icon: "fas fa-users",
-        color: "#ec4899",
-        responses: [
-            "Ready to accelerate your growth? What area of life or business do you want to focus on?",
-            "From life coaching to business consulting, we help you unlock your potential.",
-            "Let me schedule a discovery call with Davidking to explore your goals."
+        color: "#f59e0b",
+        aiResponses: [
+            "Transformation starts with the right guidance. What area of your life are you looking to improve?",
+            "Coaching can accelerate your growth and help you reach your full potential. What's your biggest challenge right now?",
+            "I specialize in helping people break through limitations and achieve their dreams. What's holding you back?"
         ]
     },
     web: {
-        name: "Web Development",
-        description: "Custom websites and digital presence",
-        icon: "fas fa-globe",
-        color: "#06b6d4",
-        responses: [
-            "Your digital presence matters! What type of website do you need?",
-            "We create custom websites that capture your vision and drive results.",
-            "I'll connect you with Davidking to discuss your web development project."
+        title: "Web Development",
+        description: "Custom websites, web applications, and digital solutions.",
+        icon: "fas fa-code",
+        color: "#8b5cf6",
+        aiResponses: [
+            "Your online presence is crucial for success! What type of website or web application do you need?",
+            "I can help you build a powerful digital presence. What's your vision for your online platform?",
+            "Web development can transform your business. What functionality are you looking for in your website?"
         ]
     },
     speaking: {
-        name: "Public Speaking",
-        description: "Inspirational speaking engagements",
+        title: "Public Speaking",
+        description: "Speaking engagements, presentations, and communication training.",
         icon: "fas fa-microphone",
         color: "#ef4444",
-        responses: [
-            "Ready to inspire and move audiences? What type of event are you planning?",
-            "Davidking delivers powerful, Kingdom-centered messages that create lasting impact.",
-            "Let me help you book Davidking for your next speaking engagement."
+        aiResponses: [
+            "Your voice has power to inspire! What type of speaking opportunities are you looking for?",
+            "I can help you develop your speaking skills and find your authentic voice. What's your speaking goal?",
+            "Public speaking can amplify your message and impact. What topics are you passionate about sharing?"
         ]
     },
     content: {
-        name: "Content Creation",
-        description: "AI-powered content and social media",
+        title: "Content Creation",
+        description: "Video production, social media content, and digital marketing.",
         icon: "fas fa-video",
-        color: "#84cc16",
-        responses: [
-            "Let's amplify your message! What type of content do you need help with?",
-            "Our AI-powered content creation includes editing, captions, and social media management.",
-            "I'll connect you with Davidking to discuss your content strategy."
+        color: "#ec4899",
+        aiResponses: [
+            "Content is king in the digital age! What type of content are you looking to create?",
+            "I can help you develop engaging content that connects with your audience. What's your content strategy?",
+            "Quality content builds your brand and grows your influence. What platforms are you focusing on?"
         ]
     },
     support: {
-        name: "Support Services",
-        description: "Ticket to Work and specialized assistance",
+        title: "Support Services",
+        description: "Administrative support, virtual assistance, and business services.",
         icon: "fas fa-hands-helping",
-        color: "#6366f1",
-        responses: [
-            "Everyone deserves support! How can we help you or someone you know?",
-            "We provide specialized assistance including Ticket to Work support.",
-            "Let me connect you with the right resources and support services."
+        color: "#6b7280",
+        aiResponses: [
+            "Every successful person needs great support! What type of assistance do you need?",
+            "I can help you streamline your operations and focus on what matters most. What's taking up too much of your time?",
+            "Support services can free you up to focus on your core mission. What administrative tasks are overwhelming you?"
         ]
     }
 };
 
-// Enhanced AI Chat Responses
-const aiResponses = {
-    greetings: [
-        "Hello! I'm your AI assistant from The Billion Dollar Hub. How can I serve you today?",
-        "Welcome to The Billion Dollar Hub! I'm here to help you find the perfect service. What brings you here?",
-        "Hi there! I'm excited to help you explore our Kingdom-centered services. What can I assist you with?"
-    ],
-    general: [
-        "That's a great question! Let me help you find the right service for your needs.",
-        "I'd be happy to guide you through our services. What specific area are you interested in?",
-        "Wonderful! Let me connect you with the perfect solution for your situation."
-    ],
-    followUp: [
-        "Is there anything specific about this service you'd like to know more about?",
-        "Would you like me to connect you with Davidking for a personalized consultation?",
-        "I can help you get started right away. What's the best way to reach you?"
-    ]
-};
+// DOM Elements
+let chatWidget, chatToggle, chatMessages, chatInput, contactForm;
 
-// Enhanced Utility Functions
-function getRandomResponse(responses) {
-    if (!responses || !Array.isArray(responses) || responses.length === 0) {
-        return "I'd be happy to help you! How can I serve you today?";
+// Initialize when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize DOM elements
+    chatWidget = document.getElementById('chatWidget');
+    chatToggle = document.getElementById('chatToggle');
+    chatMessages = document.getElementById('chatMessages');
+    chatInput = document.getElementById('chatInput');
+    contactForm = document.getElementById('contactForm');
+
+    // Initialize all features
+    initializeFormHandling();
+    initializeSmoothScrolling();
+    initializeMobileNavigation();
+    initializeServiceCardInteractions();
+    initializeScrollEffects();
+    initializeIntersectionObserver();
+    initializeStatisticsAnimation();
+    initializeCalendlyWidget();
+    
+    // Show welcome notification
+    setTimeout(() => {
+        showNotification('Welcome to The Billion Dollar Hub! 👑 Start your journey with our AI assistant.', 'info');
+    }, 2000);
+});
+
+// Enhanced AI Chat Functions
+function generateAIResponse(message) {
+    if (!message || message.trim() === '') {
+        return "I'd love to help you! Please tell me more about what you're looking for.";
     }
-    return responses[Math.floor(Math.random() * responses.length)];
+
+    const lowerMessage = message.toLowerCase();
+    
+    // Check for service-specific keywords
+    for (const [serviceKey, service] of Object.entries(serviceInfo)) {
+        const keywords = [
+            serviceKey,
+            service.title.toLowerCase(),
+            ...service.description.toLowerCase().split(' ')
+        ];
+        
+        if (keywords.some(keyword => lowerMessage.includes(keyword))) {
+            return getRandomResponse(service.aiResponses);
+        }
+    }
+
+    // General responses based on message content
+    if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey')) {
+        return "Hello! Welcome to The Billion Dollar Hub. I'm here to help you discover how we can serve you with excellence and Kingdom purpose. What area interests you most?";
+    }
+    
+    if (lowerMessage.includes('help') || lowerMessage.includes('support')) {
+        return "I'm here to help! I can assist you with information about our services, schedule consultations, or answer any questions. What would you like to know?";
+    }
+    
+    if (lowerMessage.includes('price') || lowerMessage.includes('cost') || lowerMessage.includes('fee')) {
+        return "I'd be happy to discuss pricing for our services! The best way is to schedule a consultation where we can tailor solutions to your specific needs. Would you like to book a call?";
+    }
+    
+    if (lowerMessage.includes('schedule') || lowerMessage.includes('book') || lowerMessage.includes('appointment')) {
+        return "Perfect! I can help you schedule a consultation. You can either use our booking system or I can connect you directly. Would you like to open our calendar?";
+    }
+
+    // Default response
+    return "Thank you for your message! I'd love to help you find the perfect service for your needs. Could you tell me more about what you're looking to achieve?";
 }
 
-function addMessage(content, isUser = false, serviceType = null) {
+// Enhanced Email Functions
+function sendEmail() {
+    const email = 'davidking@billiondollarhub.com';
+    const subject = 'Inquiry from The Billion Dollar Hub';
+    const body = 'Hello Davidking,\n\nI would like to learn more about your services.\n\nBest regards,\n[Your Name]';
+    
+    const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.open(mailtoLink);
+}
+
+// Calendly Integration
+function openCalendly() {
+    const calendlyWidget = document.getElementById('calendlyWidget');
+    if (calendlyWidget) {
+        calendlyWidget.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        
+        // Initialize Calendly widget
+        if (window.Calendly) {
+            Calendly.initInlineWidget({
+                url: AI_CONFIG.calendly.url,
+                parentElement: document.querySelector('.calendly-inline-widget')
+            });
+        }
+    }
+}
+
+function closeCalendly() {
+    const calendlyWidget = document.getElementById('calendlyWidget');
+    if (calendlyWidget) {
+        calendlyWidget.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+}
+
+function initializeCalendlyWidget() {
+    // Initialize Calendly when the script loads
+    if (window.Calendly) {
+        Calendly.initInlineWidget({
+            url: AI_CONFIG.calendly.url,
+            parentElement: document.querySelector('.calendly-inline-widget')
+        });
+    }
+}
+
+// Enhanced Form Handling with EmailJS
+function initializeFormHandling() {
+    if (!contactForm) return;
+    
+    contactForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(contactForm);
+        const name = formData.get('name');
+        const email = formData.get('email');
+        const service = formData.get('service');
+        const message = formData.get('message');
+        
+        // Validation
+        if (!name || !email || !service) {
+            showNotification('Please fill in all required fields.', 'error');
+            return;
+        }
+        
+        if (!isValidEmail(email)) {
+            showNotification('Please enter a valid email address.', 'error');
+            return;
+        }
+        
+        try {
+            // Show loading state
+            const submitBtn = contactForm.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Sending...';
+            submitBtn.disabled = true;
+            
+            // Send email using EmailJS
+            const templateParams = {
+                from_name: name,
+                from_email: email,
+                service: serviceInfo[service]?.title || service,
+                message: message,
+                to_name: 'Davidking'
+            };
+            
+            await emailjs.send(
+                AI_CONFIG.emailjs.serviceId,
+                AI_CONFIG.emailjs.templateId,
+                templateParams
+            );
+            
+            showNotification('Thank you! Your message has been sent successfully. We\'ll get back to you soon!', 'success');
+            contactForm.reset();
+            
+        } catch (error) {
+            console.error('Email sending failed:', error);
+            showNotification('Sorry, there was an error sending your message. Please try again or contact us directly.', 'error');
+        } finally {
+            // Reset button
+            const submitBtn = contactForm.querySelector('button[type="submit"]');
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+        }
+    });
+}
+
+// Enhanced Chat Functions
+function toggleChat() {
+    if (!chatWidget || !chatToggle) return;
+    
+    const isOpen = chatWidget.classList.contains('active');
+    
+    if (isOpen) {
+        closeChat();
+    } else {
+        openChat();
+    }
+}
+
+function openChat() {
+    if (!chatWidget || !chatInput) return;
+    
+    chatWidget.classList.add('active');
+    chatWidget.style.display = 'flex';
+    chatInput.focus();
+    
+    // Add entrance animation
+    chatWidget.style.animation = 'slideInUp 0.3s ease';
+}
+
+function closeChat() {
+    if (!chatWidget) return;
+    
+    chatWidget.style.animation = 'slideDown 0.3s ease';
+    setTimeout(() => {
+        chatWidget.classList.remove('active');
+        chatWidget.style.display = 'none';
+    }, 300);
+}
+
+function sendChatMessage() {
+    if (!chatInput) return;
+    
+    const message = chatInput.value.trim();
+    if (!message) return;
+    
+    // Add user message
+    addMessage(message, 'user');
+    chatInput.value = '';
+    
+    // Show typing indicator
+    simulateTyping();
+    
+    // Generate AI response
+    setTimeout(() => {
+        removeTyping();
+        const aiResponse = generateAIResponse(message);
+        addMessage(aiResponse, 'bot');
+    }, 1500 + Math.random() * 1000);
+}
+
+function handleChatKeyPress(event) {
+    if (event.key === 'Enter') {
+        sendChatMessage();
+    }
+}
+
+function addMessage(content, type) {
     if (!chatMessages) return;
     
     const messageDiv = document.createElement('div');
-    messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+    messageDiv.className = `message ${type}`;
     
     const messageContent = document.createElement('div');
     messageContent.className = 'message-content';
-    
-    if (serviceType && serviceInfo[serviceType]) {
-        messageContent.style.borderLeft = `4px solid ${serviceInfo[serviceType].color}`;
-    }
-    
     messageContent.innerHTML = `<p>${content}</p>`;
     
     messageDiv.appendChild(messageContent);
     chatMessages.appendChild(messageDiv);
     
-    // Enhanced scroll behavior
+    // Add entrance animation
+    messageDiv.style.opacity = '0';
+    messageDiv.style.transform = 'translateY(20px)';
+    
     setTimeout(() => {
-        if (chatMessages) {
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
+        messageDiv.style.transition = 'all 0.3s ease';
+        messageDiv.style.opacity = '1';
+        messageDiv.style.transform = 'translateY(0)';
     }, 100);
     
-    // Add typing indicator for bot messages
-    if (!isUser) {
-        messageDiv.style.opacity = '0';
-        messageDiv.style.transform = 'translateY(10px)';
-        setTimeout(() => {
-            messageDiv.style.transition = 'all 0.3s ease';
-            messageDiv.style.opacity = '1';
-            messageDiv.style.transform = 'translateY(0)';
-        }, 100);
-    }
+    // Scroll to bottom
+    chatMessages.scrollTop = chatMessages.scrollHeight;
 }
 
 function simulateTyping() {
-    if (!chatMessages) return null;
+    if (!chatMessages) return;
     
     const typingDiv = document.createElement('div');
     typingDiv.className = 'message bot typing';
@@ -190,133 +407,115 @@ function simulateTyping() {
             </div>
         </div>
     `;
+    
     chatMessages.appendChild(typingDiv);
     chatMessages.scrollTop = chatMessages.scrollHeight;
-    return typingDiv;
 }
 
-function removeTyping(typingDiv) {
-    if (typingDiv && typingDiv.parentElement) {
+function removeTyping() {
+    if (!chatMessages) return;
+    
+    const typingDiv = chatMessages.querySelector('.typing');
+    if (typingDiv) {
         typingDiv.style.opacity = '0';
         typingDiv.style.transform = 'translateY(-10px)';
         setTimeout(() => {
             if (typingDiv.parentElement) {
-                typingDiv.remove();
+                typingDiv.parentElement.removeChild(typingDiv);
             }
         }, 300);
     }
 }
 
-// Enhanced Chat Functions
-function toggleChat() {
-    if (!chatWidget || !chatToggle) return;
-    
-    isChatOpen = !isChatOpen;
-    if (isChatOpen) {
-        chatWidget.classList.add('active');
-        chatToggle.style.display = 'none';
-        if (chatInput) {
-            chatInput.focus();
-        }
-        
-        // Add entrance animation
-        chatWidget.style.transform = 'translateY(20px) scale(0.95)';
-        setTimeout(() => {
-            chatWidget.style.transition = 'all 0.3s ease';
-            chatWidget.style.transform = 'translateY(0) scale(1)';
-        }, 50);
-    } else {
-        chatWidget.style.transform = 'translateY(20px) scale(0.95)';
-        setTimeout(() => {
-            chatWidget.classList.remove('active');
-            chatToggle.style.display = 'block';
-        }, 300);
+// Utility Functions
+function getRandomResponse(responses) {
+    if (!responses || !Array.isArray(responses) || responses.length === 0) {
+        return "I'd love to help you! Please tell me more about what you're looking for.";
     }
+    return responses[Math.floor(Math.random() * responses.length)];
 }
 
-function openChat() {
-    if (!isChatOpen) {
-        toggleChat();
-    }
+function isValidEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
 }
 
-function closeChat() {
-    if (isChatOpen) {
-        toggleChat();
-    }
-}
-
-function sendChatMessage() {
-    if (!chatInput) return;
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
     
-    const message = chatInput.value.trim();
-    if (!message) return;
+    const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
     
-    // Add user message
-    addMessage(message, true);
-    chatInput.value = '';
+    notification.innerHTML = `
+        <div class="notification-content">
+            <span class="notification-icon">${icon}</span>
+            <span class="notification-message">${message}</span>
+            <button class="notification-close" onclick="this.parentElement.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    `;
     
-    // Simulate AI thinking
-    const typingDiv = simulateTyping();
+    document.body.appendChild(notification);
+    
+    // Add entrance animation
+    notification.style.opacity = '0';
+    notification.style.transform = 'translateY(-20px)';
     
     setTimeout(() => {
-        removeTyping(typingDiv);
-        
-        // Generate AI response
-        const response = generateAIResponse(message);
-        addMessage(response, false, selectedService);
-    }, 1500 + Math.random() * 1000);
-}
-
-function generateAIResponse(message) {
-    if (!message) return "I'd be happy to help you! How can I serve you today?";
+        notification.style.transition = 'all 0.3s ease';
+        notification.style.opacity = '1';
+        notification.style.transform = 'translateY(0)';
+    }, 100);
     
-    const lowerMessage = message.toLowerCase();
-    
-    // Check for service-specific keywords
-    for (const [serviceKey, service] of Object.entries(serviceInfo)) {
-        const keywords = serviceKey === 'faith' ? ['faith', 'spiritual', 'ministry', 'church', 'god', 'jesus', 'prayer', 'bible'] :
-                        serviceKey === 'music' ? ['music', 'song', 'mixing', 'collaboration', 'feature', 'recording', 'studio'] :
-                        serviceKey === 'insurance' ? ['insurance', 'protection', 'life insurance', 'family', 'secure', 'coverage'] :
-                        serviceKey === 'fitness' ? ['fitness', 'workout', 'health', 'training', 'exercise', 'gym', 'weight'] :
-                        serviceKey === 'coaching' ? ['coaching', 'mentoring', 'consulting', 'business', 'life coach', 'advice'] :
-                        serviceKey === 'web' ? ['website', 'web', 'digital', 'online', 'presence', 'site', 'development'] :
-                        serviceKey === 'speaking' ? ['speaking', 'speech', 'event', 'presentation', 'talk', 'speaker'] :
-                        serviceKey === 'content' ? ['content', 'video', 'social media', 'editing', 'post', 'youtube', 'tiktok'] :
-                        serviceKey === 'support' ? ['support', 'help', 'assistance', 'ticket to work', 'disability', 'aid'] : [];
-        
-        if (keywords.some(keyword => lowerMessage.includes(keyword))) {
-            selectedService = serviceKey;
-            return getRandomResponse(service.responses);
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        if (notification.parentElement) {
+            notification.style.opacity = '0';
+            notification.style.transform = 'translateY(-20px)';
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.parentElement.removeChild(notification);
+                }
+            }, 300);
         }
-    }
-    
-    // Check for greetings
-    if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey')) {
-        return getRandomResponse(aiResponses.greetings);
-    }
-    
-    // Check for general questions
-    if (lowerMessage.includes('what') || lowerMessage.includes('how') || lowerMessage.includes('can you')) {
-        return getRandomResponse(aiResponses.general);
-    }
-    
-    // Default response
-    return "I'd love to help you! Could you tell me more about what you're looking for? I can assist with faith & ministry, music & content, insurance & protection, fitness & health, coaching & mentoring, web development, public speaking, content creation, or support services.";
+    }, 5000);
 }
 
-function handleChatKeyPress(event) {
-    if (event.key === 'Enter') {
-        sendChatMessage();
+// Navigation Functions
+function scrollToServices() {
+    const servicesSection = document.getElementById('services');
+    if (servicesSection) {
+        servicesSection.scrollIntoView({ behavior: 'smooth' });
     }
 }
 
-// Enhanced Service Selection
+function scheduleCall() {
+    showNotification('To schedule a call, please use our booking system or contact us directly. Would you like to open our calendar?', 'info');
+    setTimeout(() => {
+        openCalendly();
+    }, 2000);
+}
+
+// Service Selection
 function selectService(serviceKey) {
     if (!serviceInfo[serviceKey]) return;
     
-    selectedService = serviceKey;
     const service = serviceInfo[serviceKey];
+    const message = `I'm interested in ${service.title}. Can you tell me more about this service?`;
+    
+    // Open chat and send message
+    openChat();
+    setTimeout(() => {
+        addMessage(message, 'user');
+        simulateTyping();
+        
+        setTimeout(() => {
+            removeTyping();
+            const response = getRandomResponse(service.aiResponses);
+            addMessage(response, 'bot');
+        }, 1500);
+    }, 500);
     
     // Add visual feedback
     const serviceCard = document.querySelector(`[data-service="${serviceKey}"]`);
@@ -326,142 +525,19 @@ function selectService(serviceKey) {
             serviceCard.style.transform = 'scale(1)';
         }, 150);
     }
-    
-    // Open chat if not already open
-    if (!isChatOpen) {
-        openChat();
-    }
-    
-    // Add service selection message
-    setTimeout(() => {
-        addMessage(`I'm interested in ${service.name} - ${service.description}.`, true);
-    }, 500);
-    
-    // Generate AI response
-    setTimeout(() => {
-        const typingDiv = simulateTyping();
-        setTimeout(() => {
-            removeTyping(typingDiv);
-            addMessage(getRandomResponse(service.responses), false, serviceKey);
-        }, 1500);
-    }, 1000);
 }
 
-// Enhanced Navigation Functions
-function scrollToServices() {
-    const servicesSection = document.getElementById('services');
-    if (servicesSection) {
-        servicesSection.scrollIntoView({
-            behavior: 'smooth'
-        });
-    }
-}
-
-function sendEmail() {
-    const subject = encodeURIComponent('Inquiry from The Billion Dollar Hub');
-    const body = encodeURIComponent('Hello Davidking,\n\nI found you through The Billion Dollar Hub and would like to learn more about your services.\n\nBest regards,');
-    window.open(`mailto:davidking@billiondollarhub.com?subject=${subject}&body=${body}`);
-}
-
-function scheduleCall() {
-    // Enhanced scheduling function
-    const modal = document.createElement('div');
-    modal.className = 'schedule-modal';
-    modal.innerHTML = `
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Schedule Your Consultation</h3>
-                <button class="modal-close" onclick="this.parentElement.parentElement.parentElement.remove()">×</button>
-            </div>
-            <div class="modal-body">
-                <p>Thank you for your interest! Davidking will contact you within 24 hours to schedule your consultation call.</p>
-                <div class="contact-info">
-                    <p><strong>Email:</strong> davidking@billiondollarhub.com</p>
-                    <p><strong>Response Time:</strong> Within 24 hours</p>
-                </div>
-            </div>
-        </div>
-    `;
-    document.body.appendChild(modal);
-    
-    // Auto-remove after 5 seconds
-    setTimeout(() => {
-        if (modal.parentElement) {
-            modal.remove();
-        }
-    }, 5000);
-}
-
-// Enhanced Form Handling
-function initializeFormHandling() {
-    if (contactForm) {
-        contactForm.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const formData = new FormData(contactForm);
-            const data = Object.fromEntries(formData);
-            
-            // Enhanced validation
-            if (!data.name || !data.email || !data.service) {
-                showNotification('Please fill in all required fields.', 'error');
-                return;
-            }
-            
-            // Email validation
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(data.email)) {
-                showNotification('Please enter a valid email address.', 'error');
-                return;
-            }
-            
-            // Simulate form submission
-            const submitBtn = contactForm.querySelector('button[type="submit"]');
-            const originalText = submitBtn.textContent;
-            submitBtn.textContent = 'Sending...';
-            submitBtn.disabled = true;
-            
-            setTimeout(() => {
-                showNotification('Thank you for your message! Davidking will get back to you within 24 hours.', 'success');
-                contactForm.reset();
-                submitBtn.textContent = originalText;
-                submitBtn.disabled = false;
-            }, 2000);
-        });
-    }
-}
-
-// Enhanced Notification System
-function showNotification(message, type = 'info') {
-    const notification = document.createElement('div');
-    notification.className = `notification notification-${type}`;
-    notification.innerHTML = `
-        <div class="notification-content">
-            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
-            <span>${message}</span>
-        </div>
-        <button class="notification-close" onclick="this.parentElement.remove()">×</button>
-    `;
-    
-    document.body.appendChild(notification);
-    
-    // Auto-remove after 5 seconds
-    setTimeout(() => {
-        if (notification.parentElement) {
-            notification.remove();
-        }
-    }, 5000);
-}
-
-// Enhanced Smooth Scrolling
+// Smooth Scrolling
 function initializeSmoothScrolling() {
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             e.preventDefault();
             const target = document.querySelector(this.getAttribute('href'));
             if (target) {
-                const offsetTop = target.offsetTop - 80; // Account for fixed navbar
+                const navbarHeight = document.querySelector('.navbar').offsetHeight;
+                const targetPosition = target.offsetTop - navbarHeight;
                 window.scrollTo({
-                    top: offsetTop,
+                    top: targetPosition,
                     behavior: 'smooth'
                 });
             }
@@ -469,89 +545,34 @@ function initializeSmoothScrolling() {
     });
 }
 
-// Enhanced Intersection Observer for Animations
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-};
-
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('animate-in');
-        }
-    });
-}, observerOptions);
-
-// Enhanced Scroll Effects
-function handleScroll() {
-    const scrolled = window.pageYOffset;
-    const navbar = document.querySelector('.navbar');
-    
-    if (navbar) {
-        // Navbar background effect
-        if (scrolled > 100) {
-            navbar.style.background = 'rgba(15, 15, 35, 0.98)';
-            navbar.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.3)';
-        } else {
-            navbar.style.background = 'rgba(15, 15, 35, 0.95)';
-            navbar.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.15)';
-        }
-    }
-    
-    // Parallax effect for hero section
-    const hero = document.querySelector('.hero');
-    if (hero) {
-        const rate = scrolled * -0.5;
-        hero.style.transform = `translateY(${rate}px)`;
-    }
-    
-    // Service nodes parallax
-    const serviceNodes = document.querySelectorAll('.service-node');
-    serviceNodes.forEach((node, index) => {
-        const rate = scrolled * (0.1 + index * 0.02);
-        node.style.transform = `translateY(${rate}px)`;
-    });
-    
-    lastScrollTop = scrolled;
-}
-
-// Enhanced Mobile Navigation
+// Mobile Navigation
 function initializeMobileNavigation() {
     const navToggle = document.querySelector('.nav-toggle');
     const navMenu = document.querySelector('.nav-menu');
-
+    
     if (navToggle && navMenu) {
         navToggle.addEventListener('click', function() {
             navMenu.classList.toggle('active');
             navToggle.classList.toggle('active');
-            
-            // Prevent body scroll when menu is open
-            if (navMenu.classList.contains('active')) {
-                document.body.style.overflow = 'hidden';
-            } else {
-                document.body.style.overflow = '';
-            }
+            document.body.classList.toggle('nav-open');
         });
-    }
-
-    // Close mobile menu when clicking on a link
-    document.querySelectorAll('.nav-link').forEach(link => {
-        link.addEventListener('click', function() {
-            if (navMenu && navMenu.classList.contains('active')) {
+        
+        // Close menu when clicking on links
+        navMenu.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
                 navMenu.classList.remove('active');
                 navToggle.classList.remove('active');
-                document.body.style.overflow = '';
-            }
+                document.body.classList.remove('nav-open');
+            });
         });
-    });
+    }
 }
 
-// Enhanced Service Card Interactions
+// Service Card Interactions
 function initializeServiceCardInteractions() {
     document.querySelectorAll('.service-card').forEach(card => {
         card.addEventListener('mouseenter', function() {
-            this.style.transform = 'translateY(-15px) scale(1.02)';
+            this.style.transform = 'translateY(-10px) scale(1.02)';
         });
         
         card.addEventListener('mouseleave', function() {
@@ -560,123 +581,111 @@ function initializeServiceCardInteractions() {
     });
 }
 
-// Enhanced Statistics Animation
+// Scroll Effects
+function initializeScrollEffects() {
+    let ticking = false;
+    
+    function handleScroll() {
+        if (!ticking) {
+            requestAnimationFrame(() => {
+                const navbar = document.querySelector('.navbar');
+                if (navbar) {
+                    if (window.scrollY > 100) {
+                        navbar.classList.add('scrolled');
+                    } else {
+                        navbar.classList.remove('scrolled');
+                    }
+                }
+                ticking = false;
+            });
+            ticking = true;
+        }
+    }
+    
+    window.addEventListener('scroll', handleScroll);
+}
+
+// Intersection Observer for Animations
+function initializeIntersectionObserver() {
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('animate-in');
+            }
+        });
+    }, { threshold: 0.1 });
+    
+    document.querySelectorAll('.service-card, .feature, .step, .contact-method').forEach(el => {
+        observer.observe(el);
+    });
+}
+
+// Statistics Animation
+function initializeStatisticsAnimation() {
+    const statsObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateStats();
+                statsObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.5 });
+    
+    const statsSection = document.querySelector('.stats');
+    if (statsSection) {
+        statsObserver.observe(statsSection);
+    }
+}
+
 function animateStats() {
-    const stats = document.querySelectorAll('.stat-number');
-    stats.forEach(stat => {
-        const text = stat.textContent;
-        const target = parseInt(text.replace(/[^\d]/g, ''));
+    document.querySelectorAll('.stat-number').forEach(stat => {
+        const target = parseInt(stat.textContent);
         if (isNaN(target)) return;
         
-        const increment = target / 50;
         let current = 0;
-        
+        const increment = target / 50;
         const timer = setInterval(() => {
             current += increment;
             if (current >= target) {
                 current = target;
                 clearInterval(timer);
             }
-            stat.textContent = text.includes('$') ? 
-                `$${Math.floor(current)}K+` : 
-                text.includes('∞') ? '∞' : 
-                `${Math.floor(current)}%`;
+            stat.textContent = Math.floor(current);
         }, 30);
     });
 }
 
-// Enhanced CSS Injections
+// Enhanced Styles Injection
 const enhancedStyles = `
-    .schedule-modal {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.8);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 2000;
-        animation: fadeIn 0.3s ease;
-    }
-    
-    .modal-content {
-        background: var(--primary-color);
-        border-radius: var(--border-radius);
-        padding: 2rem;
-        max-width: 500px;
-        width: 90%;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        box-shadow: var(--shadow-xl);
-        animation: slideInUp 0.3s ease;
-    }
-    
-    .modal-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 1.5rem;
-    }
-    
-    .modal-close {
-        background: none;
-        border: none;
-        color: var(--text-secondary);
-        font-size: 1.5rem;
-        cursor: pointer;
-        padding: 0.5rem;
-        border-radius: 50%;
-        transition: var(--transition);
-    }
-    
-    .modal-close:hover {
-        background: rgba(255, 255, 255, 0.1);
-        color: var(--text-primary);
-    }
-    
+    /* Notification System */
     .notification {
         position: fixed;
         top: 20px;
         right: 20px;
-        background: var(--primary-color);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: var(--border-radius);
-        padding: 1rem 1.5rem;
-        display: flex;
-        align-items: center;
-        gap: 1rem;
+        background: var(--secondary-bg);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        padding: var(--spacing-md);
         box-shadow: var(--shadow-lg);
-        z-index: 2000;
-        animation: slideInRight 0.3s ease;
+        backdrop-filter: blur(20px);
+        z-index: 10000;
         max-width: 400px;
-    }
-    
-    .notification-success {
-        border-left: 4px solid var(--success-color);
-    }
-    
-    .notification-error {
-        border-left: 4px solid var(--error-color);
     }
     
     .notification-content {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
-        flex: 1;
+        gap: var(--spacing-sm);
     }
     
-    .notification-content i {
+    .notification-icon {
         font-size: 1.2rem;
     }
     
-    .notification-success .notification-content i {
-        color: var(--success-color);
-    }
-    
-    .notification-error .notification-content i {
-        color: var(--error-color);
+    .notification-message {
+        flex: 1;
+        color: var(--text-primary);
+        font-size: 0.9rem;
     }
     
     .notification-close {
@@ -684,10 +693,9 @@ const enhancedStyles = `
         border: none;
         color: var(--text-secondary);
         cursor: pointer;
-        font-size: 1.2rem;
         padding: 0.25rem;
         border-radius: 50%;
-        transition: var(--transition);
+        transition: var(--transition-fast);
     }
     
     .notification-close:hover {
@@ -695,69 +703,32 @@ const enhancedStyles = `
         color: var(--text-primary);
     }
     
-    .animate-in {
-        animation: fadeInUp 0.6s ease forwards;
+    .notification-success {
+        border-color: #10b981;
+        background: rgba(16, 185, 129, 0.1);
     }
     
-    .service-card {
-        opacity: 0;
-        transform: translateY(30px);
-        transition: all 0.6s ease;
+    .notification-error {
+        border-color: #ef4444;
+        background: rgba(239, 68, 68, 0.1);
     }
     
-    .service-card.animate-in {
-        opacity: 1;
-        transform: translateY(0);
+    .notification-info {
+        border-color: var(--accent-primary);
+        background: rgba(0, 212, 255, 0.1);
     }
     
-    .step {
-        opacity: 0;
-        transform: translateX(-30px);
-        transition: all 0.6s ease;
-    }
-    
-    .step.animate-in {
-        opacity: 1;
-        transform: translateX(0);
-    }
-    
-    .stat {
-        opacity: 0;
-        transform: scale(0.8);
-        transition: all 0.6s ease;
-    }
-    
-    .stat.animate-in {
-        opacity: 1;
-        transform: scale(1);
-    }
-    
-    @keyframes fadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
-    }
-    
-    @keyframes slideInRight {
-        from {
-            transform: translateX(100%);
-            opacity: 0;
-        }
-        to {
-            transform: translateX(0);
-            opacity: 1;
-        }
-    }
-    
+    /* Typing Indicator */
     .typing-indicator {
         display: flex;
         gap: 4px;
-        padding: 8px 12px;
+        padding: 8px 0;
     }
     
     .typing-indicator span {
         width: 8px;
         height: 8px;
-        background: var(--accent-color);
+        background: var(--accent-primary);
         border-radius: 50%;
         animation: typing 1.4s infinite ease-in-out;
     }
@@ -766,27 +737,15 @@ const enhancedStyles = `
     .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
     
     @keyframes typing {
-        0%, 80%, 100% {
-            transform: scale(0.8);
-            opacity: 0.5;
-        }
-        40% {
-            transform: scale(1);
-            opacity: 1;
-        }
+        0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+        40% { transform: scale(1); opacity: 1; }
     }
     
+    /* Mobile Menu Active State */
     .nav-menu.active {
-        display: flex;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        right: 0;
-        background: var(--primary-color);
-        flex-direction: column;
-        padding: 2rem;
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-        animation: slideDown 0.3s ease;
+        transform: translateX(0);
+        opacity: 1;
+        visibility: visible;
     }
     
     .nav-toggle.active .bar:nth-child(1) {
@@ -801,107 +760,33 @@ const enhancedStyles = `
         transform: rotate(45deg) translate(-5px, -6px);
     }
     
-    @keyframes slideDown {
-        from {
-            opacity: 0;
-            transform: translateY(-10px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+    /* Animation Classes */
+    .animate-in {
+        animation: fadeInUp 0.6s ease forwards;
+    }
+    
+    /* Navbar Scrolled State */
+    .navbar.scrolled {
+        background: rgba(10, 10, 15, 0.95);
+        backdrop-filter: blur(20px);
+        box-shadow: var(--shadow-md);
+    }
+    
+    /* Body Scroll Prevention */
+    body.nav-open {
+        overflow: hidden;
     }
 `;
 
-// Initialize the page
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize DOM elements with error handling
-    chatWidget = document.getElementById('chatWidget');
-    chatToggle = document.getElementById('chatToggle');
-    chatMessages = document.getElementById('chatMessages');
-    chatInput = document.getElementById('chatInput');
-    contactForm = document.getElementById('contactForm');
-    
-    console.log('🚀 The Billion Dollar Hub is ready to serve!');
-    
-    // Add enhanced styles
-    const style = document.createElement('style');
-    style.textContent = enhancedStyles;
-    document.head.appendChild(style);
-    
-    // Add some personality to the console
-    console.log('%c👑 Welcome to The Billion Dollar Hub!', 'color: #ffd700; font-size: 20px; font-weight: bold;');
-    console.log('%cWhere technology meets Kingdom purpose.', 'color: #b8b8b8; font-size: 14px;');
-    
-    // Initialize all features
-    initializeFormHandling();
-    initializeSmoothScrolling();
-    initializeMobileNavigation();
-    initializeServiceCardInteractions();
-    
-    // Observe elements for animation
-    document.querySelectorAll('.service-card, .step, .stat').forEach(el => {
-        observer.observe(el);
-    });
-    
-    // Add scroll event listener with throttling
-    let ticking = false;
-    function updateScroll() {
-        handleScroll();
-        ticking = false;
-    }
-    
-    window.addEventListener('scroll', function() {
-        if (!ticking) {
-            requestAnimationFrame(updateScroll);
-            ticking = true;
-        }
-    });
-    
-    // Animate stats when they come into view
-    const statsObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                animateStats();
-                statsObserver.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.5 });
-    
-    const statsSection = document.querySelector('.stats-grid');
-    if (statsSection) {
-        statsObserver.observe(statsSection);
-    }
-    
-    // Enhanced auto-chat notification
-    setTimeout(() => {
-        if (!isChatOpen && !document.querySelector('.chat-widget.active')) {
-            const notification = document.createElement('div');
-            notification.className = 'notification notification-info';
-            notification.innerHTML = `
-                <div class="notification-content">
-                    <i class="fas fa-comments"></i>
-                    <span>Need help? I'm here to serve! 👋</span>
-                </div>
-                <button class="notification-close" onclick="this.parentElement.remove()">×</button>
-                <button onclick="this.parentElement.remove(); openChat();" style="margin-left: 1rem; padding: 0.5rem 1rem; background: var(--accent-color); color: var(--text-dark); border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Chat Now</button>
-            `;
-            document.body.appendChild(notification);
-            
-            // Auto-remove after 8 seconds
-            setTimeout(() => {
-                if (notification.parentElement) {
-                    notification.remove();
-                }
-            }, 8000);
-        }
-    }, 10000);
-    
-    // Add loading animation
-    document.body.style.opacity = '0';
-    setTimeout(() => {
-        document.body.style.transition = 'opacity 0.5s ease';
-        document.body.style.opacity = '1';
-    }, 100);
-});
+// Inject enhanced styles
+const styleSheet = document.createElement('style');
+styleSheet.textContent = enhancedStyles;
+document.head.appendChild(styleSheet);
+
+// Loading animation
+document.body.style.opacity = '0';
+document.body.style.transition = 'opacity 0.5s ease';
+setTimeout(() => {
+    document.body.style.opacity = '1';
+}, 100);
 

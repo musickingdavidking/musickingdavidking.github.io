@@ -15,6 +15,12 @@
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Calendly Integration -->
+    <script src="https://assets.calendly.com/assets/external/widget.js" async></script>
+    <!-- EmailJS Integration -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <!-- AI Chat Integration -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 </head>
 <body>
     <!-- Navigation -->
@@ -337,6 +343,13 @@
                         </div>
                         
                         <div class="contact-method">
+                            <i class="fas fa-calendar-alt"></i>
+                            <h4>Schedule Meeting</h4>
+                            <p>Book a consultation with Davidking</p>
+                            <button class="btn btn-secondary" onclick="openCalendly()">Book Appointment</button>
+                        </div>
+                        
+                        <div class="contact-method">
                             <i class="fas fa-phone"></i>
                             <h4>Phone</h4>
                             <p>Schedule a consultation call</p>
@@ -429,6 +442,22 @@
             </div>
         </div>
     </footer>
+
+    <!-- Calendly Widget -->
+    <div id="calendlyWidget" class="calendly-widget" style="display: none;">
+        <div class="calendly-overlay" onclick="closeCalendly()"></div>
+        <div class="calendly-container">
+            <div class="calendly-header">
+                <h3>Schedule Your Consultation</h3>
+                <button class="calendly-close" onclick="closeCalendly()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="calendly-content">
+                <div class="calendly-inline-widget" data-url="https://calendly.com/davidking-consultation/30min"></div>
+            </div>
+        </div>
+    </div>
 
     <!-- AI Chat Widget -->
     <div id="chatWidget" class="chat-widget">
