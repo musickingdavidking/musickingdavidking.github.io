@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Billion Dollar Hub - Davidking's Kingdom-Centered Ecosystem</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-crown"></i>
+                <span>The Billion Dollar Hub</span>
+            </div>
+            <div class="nav-menu">
+                <a href="#home" class="nav-link">Home</a>
+                <a href="#services" class="nav-link">Services</a>
+                <a href="#about" class="nav-link">About</a>
+                <a href="#contact" class="nav-link">Contact</a>
+            </div>
+            <div class="nav-toggle">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    Welcome to <span class="highlight">The Billion Dollar Hub</span>
+                </h1>
+                <p class="hero-subtitle">
+                    Your unified digital front door to everything Davidking. Where technology meets Kingdom purpose, 
+                    and every path leads to transformation, excellence, and impact.
+                </p>
+                <div class="hero-cta">
+                    <button class="btn btn-primary" onclick="openChat()">
+                        <i class="fas fa-comments"></i>
+                        Start Your Journey
+                    </button>
+                    <button class="btn btn-secondary" onclick="scrollToServices()">
+                        <i class="fas fa-arrow-down"></i>
+                        Explore Services
+                    </button>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="hero-graphic">
+                    <div class="hub-center">
+                        <i class="fas fa-crown"></i>
+                    </div>
+                    <div class="service-node" style="--delay: 0s">
+                        <i class="fas fa-music"></i>
+                    </div>
+                    <div class="service-node" style="--delay: 0.5s">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <div class="service-node" style="--delay: 1s">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="service-node" style="--delay: 1.5s">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <div class="service-node" style="--delay: 2s">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="service-node" style="--delay: 2.5s">
+                        <i class="fas fa-home"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="services">
+        <div class="container">
+            <div class="section-header">
+                <h2>The Menu of Doors</h2>
+                <p>Choose your path to transformation. Every service is designed with excellence and Kingdom purpose.</p>
+            </div>
+            
+            <div class="services-grid">
+                <!-- Faith & Ministry -->
+                <div class="service-card" data-service="faith">
+                    <div class="service-icon">
+                        <i class="fas fa-dove"></i>
+                    </div>
+                    <h3>Faith & Ministry</h3>
+                    <p>Spiritual guidance, discipleship, and Kingdom-centered coaching for your journey.</p>
+                    <button class="service-btn" onclick="selectService('faith')">
+                        Begin Your Faith Journey
+                    </button>
+                </div>
+
+                <!-- Music & Content -->
+                <div class="service-card" data-service="music">
+                    <div class="service-icon">
+                        <i class="fas fa-music"></i>
+                    </div>
+                    <h3>Music & Content</h3>
+                    <p>Collaboration, mixing, features, and content creation that elevates your message.</p>
+                    <button class="service-btn" onclick="selectService('music')">
+                        Create Something Amazing
+                    </button>
+                </div>
+
+                <!-- Insurance & Protection -->
+                <div class="service-card" data-service="insurance">
+                    <div class="service-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Insurance & Protection</h3>
+                    <p>Life insurance, mortgage protection, and home security for your family's future.</p>
+                    <button class="service-btn" onclick="selectService('insurance')">
+                        Protect What Matters
+                    </button>
+                </div>
+
+                <!-- Fitness & Health -->
+                <div class="service-card" data-service="fitness">
+                    <div class="service-icon">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <h3>Fitness & Health</h3>
+                    <p>Online training programs designed to transform your body, mind, and spirit.</p>
+                    <button class="service-btn" onclick="selectService('fitness')">
+                        Transform Your Health
+                    </button>
+                </div>
+
+                <!-- Coaching & Mentoring -->
+                <div class="service-card" data-service="coaching">
+                    <div class="service-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Coaching & Mentoring</h3>
+                    <p>Life coaching, business consulting, and networking opportunities for growth.</p>
+                    <button class="service-btn" onclick="selectService('coaching')">
+                        Accelerate Your Growth
+                    </button>
+                </div>
+
+                <!-- Web Development -->
+                <div class="service-card" data-service="web">
+                    <div class="service-icon">
+                        <i class="fas fa-globe"></i>
+                    </div>
+                    <h3>Web Development</h3>
+                    <p>Custom websites that capture your vision and drive results for your business.</p>
+                    <button class="service-btn" onclick="selectService('web')">
+                        Build Your Digital Presence
+                    </button>
+                </div>
+
+                <!-- Public Speaking -->
+                <div class="service-card" data-service="speaking">
+                    <div class="service-icon">
+                        <i class="fas fa-microphone"></i>
+                    </div>
+                    <h3>Public Speaking</h3>
+                    <p>Inspirational speaking engagements that move audiences and create impact.</p>
+                    <button class="service-btn" onclick="selectService('speaking')">
+                        Book Your Event
+                    </button>
+                </div>
+
+                <!-- Content Creation -->
+                <div class="service-card" data-service="content">
+                    <div class="service-icon">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h3>Content Creation</h3>
+                    <p>AI-powered content editing, captions, and social media management.</p>
+                    <button class="service-btn" onclick="selectService('content')">
+                        Amplify Your Content
+                    </button>
+                </div>
+
+                <!-- Support Services -->
+                <div class="service-card" data-service="support">
+                    <div class="service-icon">
+                        <i class="fas fa-hands-helping"></i>
+                    </div>
+                    <h3>Support Services</h3>
+                    <p>Ticket to Work support and specialized assistance for those in need.</p>
+                    <button class="service-btn" onclick="selectService('support')">
+                        Get the Support You Need
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-text">
+                    <h2>The Kingdom Advantage</h2>
+                    <p class="about-lead">
+                        While others chase money, The Billion Dollar Hub has a higher calling: 
+                        <strong>to serve, not just sell.</strong>
+                    </p>
+                    <div class="about-features">
+                        <div class="feature">
+                            <i class="fas fa-heart"></i>
+                            <h4>Kingdom-Centered</h4>
+                            <p>Every service glorifies Jesus Christ by multiplying talents and stewarding technology for Kingdom impact.</p>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-robot"></i>
+                            <h4>AI-Powered</h4>
+                            <p>Intelligent agents qualify leads, nurture relationships, and scale your impact without burning you out.</p>
+                        </div>
+                        <div class="feature">
+                            <i class="fas fa-network-wired"></i>
+                            <h4>Unified Ecosystem</h4>
+                            <p>One digital front door that connects every service, creating a seamless experience for transformation.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-visual">
+                    <div class="stats-grid">
+                        <div class="stat">
+                            <div class="stat-number">$5K+</div>
+                            <div class="stat-label">Monthly Goal</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-number">∞</div>
+                            <div class="stat-label">Scalable Impact</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-number">100%</div>
+                            <div class="stat-label">Kingdom Focused</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <h2>The Flow</h2>
+                <p>Your journey through The Billion Dollar Hub is seamless, intelligent, and purpose-driven.</p>
+            </div>
+            
+            <div class="flow-steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Land on the Hub</h3>
+                        <p>Experience a powerful introduction that captures who we are, what we stand for, and why it matters now.</p>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Choose Your Path</h3>
+                        <p>Select from our menu of services - each door leads to transformation in its own unique way.</p>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>AI Agent Takes Over</h3>
+                        <p>Our intelligent assistants chat with you, collect information, and guide you to the perfect solution.</p>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Get Qualified Support</h3>
+                        <p>You receive personalized, ready-to-move support from Davidking and our expert team.</p>
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">5</div>
+                    <div class="step-content">
+                        <h3>Ongoing Relationship</h3>
+                        <p>AI nurtures your relationship, gathers referrals, and keeps you connected to the ecosystem.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact">
+        <div class="container">
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h2>Ready to Begin Your Journey?</h2>
+                    <p>Connect with The Billion Dollar Hub and discover how we can serve you with excellence and Kingdom purpose.</p>
+                    
+                    <div class="contact-methods">
+                        <div class="contact-method">
+                            <i class="fas fa-comments"></i>
+                            <h4>AI Chat Assistant</h4>
+                            <p>Start a conversation right now</p>
+                            <button class="btn btn-primary" onclick="openChat()">Chat Now</button>
+                        </div>
+                        
+                        <div class="contact-method">
+                            <i class="fas fa-envelope"></i>
+                            <h4>Email</h4>
+                            <p>davidking@billiondollarhub.com</p>
+                            <button class="btn btn-secondary" onclick="sendEmail()">Send Email</button>
+                        </div>
+                        
+                        <div class="contact-method">
+                            <i class="fas fa-phone"></i>
+                            <h4>Phone</h4>
+                            <p>Schedule a consultation call</p>
+                            <button class="btn btn-secondary" onclick="scheduleCall()">Schedule Call</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="contact-form">
+                    <h3>Quick Contact Form</h3>
+                    <form id="contactForm">
+                        <div class="form-group">
+                            <input type="text" id="name" name="name" placeholder="Your Name" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" id="email" name="email" placeholder="Your Email" required>
+                        </div>
+                        <div class="form-group">
+                            <select id="service" name="service" required>
+                                <option value="">Select a Service</option>
+                                <option value="faith">Faith & Ministry</option>
+                                <option value="music">Music & Content</option>
+                                <option value="insurance">Insurance & Protection</option>
+                                <option value="fitness">Fitness & Health</option>
+                                <option value="coaching">Coaching & Mentoring</option>
+                                <option value="web">Web Development</option>
+                                <option value="speaking">Public Speaking</option>
+                                <option value="content">Content Creation</option>
+                                <option value="support">Support Services</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <textarea id="message" name="message" placeholder="Tell us about your needs..." rows="4"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <i class="fas fa-crown"></i>
+                        <span>The Billion Dollar Hub</span>
+                    </div>
+                    <p>Where technology meets Kingdom purpose. Serving with excellence, scaling with impact.</p>
+                </div>
+                
+                <div class="footer-links">
+                    <div class="footer-section">
+                        <h4>Services</h4>
+                        <ul>
+                            <li><a href="#services">Faith & Ministry</a></li>
+                            <li><a href="#services">Music & Content</a></li>
+                            <li><a href="#services">Insurance & Protection</a></li>
+                            <li><a href="#services">Fitness & Health</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="footer-section">
+                        <h4>Company</h4>
+                        <ul>
+                            <li><a href="#about">About</a></li>
+                            <li><a href="#contact">Contact</a></li>
+                            <li><a href="#privacy">Privacy Policy</a></li>
+                            <li><a href="#terms">Terms of Service</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="footer-section">
+                        <h4>Connect</h4>
+                        <div class="social-links">
+                            <a href="#"><i class="fab fa-facebook"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                            <a href="#"><i class="fab fa-linkedin"></i></a>
+                            <a href="#"><i class="fab fa-youtube"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 The Billion Dollar Hub. All rights reserved. Built with Kingdom purpose.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- AI Chat Widget -->
+    <div id="chatWidget" class="chat-widget">
+        <div class="chat-header">
+            <div class="chat-title">
+                <i class="fas fa-robot"></i>
+                <span>AI Assistant</span>
+            </div>
+            <button class="chat-close" onclick="closeChat()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message bot">
+                <div class="message-content">
+                    <p>Hello! I'm your AI assistant from The Billion Dollar Hub. How can I serve you today?</p>
+                </div>
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Type your message..." onkeypress="handleChatKeyPress(event)">
+            <button onclick="sendChatMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Chat Toggle Button -->
+    <button id="chatToggle" class="chat-toggle" onclick="toggleChat()">
+        <i class="fas fa-comments"></i>
+    </button>
+
+    <script src="script.js"></script>
+</body>
+</html>
