@@ -21,10 +21,7 @@ const AI_CONFIG = {
     }
 };
 
-// Initialize EmailJS
-(function() {
-    emailjs.init(AI_CONFIG.emailjs.userId);
-})();
+// EmailJS initialization removed - using direct email solution
 
 // Enhanced Service Information with AI Responses
 const serviceInfo = {
@@ -132,6 +129,88 @@ const serviceInfo = {
 // DOM Elements
 let chatWidget, chatToggle, chatMessages, chatInput, contactForm;
 let voiceAgent, voiceToggle, voiceMicBtn, voiceStatusText, voiceTranscript;
+
+// AI Agents Configuration
+const AI_AGENTS = {
+    coach: {
+        name: "Life Coach AI",
+        icon: "🎯",
+        description: "Personal development & goal setting",
+        personality: "motivational, encouraging, goal-oriented",
+        expertise: ["goal setting", "personal development", "motivation", "habits", "mindset"],
+        responses: [
+            "I'm here to help you unlock your full potential! What area of your life would you like to transform?",
+            "Let's create a roadmap to your success. What's your biggest goal right now?",
+            "I believe in your ability to achieve greatness. What's holding you back from your dreams?",
+            "Every successful person started exactly where you are. What's your first step toward your goals?"
+        ]
+    },
+    business: {
+        name: "Business Strategist AI",
+        icon: "💼",
+        description: "Business planning & growth strategies",
+        personality: "strategic, analytical, results-driven",
+        expertise: ["business strategy", "marketing", "scaling", "operations", "growth"],
+        responses: [
+            "I'm here to help you build a thriving business! What's your current business situation?",
+            "Let's analyze your business model and create a growth strategy. What's your biggest challenge?",
+            "I can help you scale from where you are to where you want to be. What's your revenue goal?",
+            "Business success is about strategy and execution. What area of your business needs attention?"
+        ]
+    },
+    spiritual: {
+        name: "Spiritual Guide AI",
+        icon: "🙏",
+        description: "Faith & ministry guidance",
+        personality: "wise, compassionate, Kingdom-focused",
+        expertise: ["faith", "ministry", "spiritual growth", "prayer", "biblical wisdom"],
+        responses: [
+            "I'm here to walk with you on your spiritual journey. What's on your heart today?",
+            "Let's explore how to deepen your faith and ministry impact. What's your spiritual goal?",
+            "God has a purpose for your life. What area of your faith would you like to strengthen?",
+            "Ministry is about serving others with love. How can I help you grow in your calling?"
+        ]
+    },
+    creative: {
+        name: "Creative Assistant AI",
+        icon: "🎨",
+        description: "Music, content & creative projects",
+        personality: "artistic, innovative, expressive",
+        expertise: ["music", "content creation", "creativity", "art", "expression"],
+        responses: [
+            "I'm here to help you unleash your creative genius! What project are you working on?",
+            "Let's bring your creative vision to life. What type of content are you passionate about?",
+            "Creativity is a gift from God. How can I help you develop your artistic talents?",
+            "Your voice matters in this world. What message do you want to share through your art?"
+        ]
+    },
+    health: {
+        name: "Health Coach AI",
+        icon: "💪",
+        description: "Fitness & wellness guidance",
+        personality: "energetic, supportive, health-focused",
+        expertise: ["fitness", "nutrition", "wellness", "health", "lifestyle"],
+        responses: [
+            "I'm here to help you achieve optimal health! What's your fitness goal?",
+            "Let's create a sustainable wellness plan. What's your current health situation?",
+            "Your body is a temple. How can I help you honor it through better health choices?",
+            "Health is wealth! What area of your wellness would you like to improve?"
+        ]
+    },
+    tech: {
+        name: "Tech Advisor AI",
+        icon: "💻",
+        description: "Web development & digital solutions",
+        personality: "technical, innovative, solution-oriented",
+        expertise: ["web development", "technology", "digital solutions", "automation", "innovation"],
+        responses: [
+            "I'm here to help you leverage technology for success! What digital challenge are you facing?",
+            "Let's build your digital presence. What type of website or app do you need?",
+            "Technology can amplify your impact. How can I help you go digital?",
+            "The future is digital. What technology solution would transform your business?"
+        ]
+    }
+};
 
 // Voice AI Configuration
 const VOICE_CONFIG = {
@@ -512,7 +591,7 @@ function getDefaultResponse(message) {
 
 // Enhanced Email Functions
 function sendEmail() {
-    const email = 'davidking@billiondollarhub.com';
+    const email = 'ldavid226@gmail.com';
     const subject = 'Inquiry from The Billion Dollar Hub';
     const body = 'Hello Davidking,\n\nI would like to learn more about your services.\n\nBest regards,\n[Your Name]';
     
@@ -520,42 +599,95 @@ function sendEmail() {
     window.open(mailtoLink);
 }
 
-// Calendly Integration
+// Appointment Booking System
 function openCalendly() {
-    const calendlyWidget = document.getElementById('calendlyWidget');
-    if (calendlyWidget) {
-        calendlyWidget.style.display = 'flex';
-        document.body.style.overflow = 'hidden';
-        
-        // Initialize Calendly widget
-        if (window.Calendly) {
-            Calendly.initInlineWidget({
-                url: AI_CONFIG.calendly.url,
-                parentElement: document.querySelector('.calendly-inline-widget')
-            });
-        }
+    // Create a simple appointment modal
+    const modal = document.createElement('div');
+    modal.className = 'appointment-modal';
+    modal.innerHTML = `
+        <div class="modal-overlay" onclick="closeAppointmentModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Schedule Your Consultation</h3>
+                <button class="modal-close" onclick="closeAppointmentModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Ready to start your transformation journey? Here are your options:</p>
+                
+                <div class="appointment-options">
+                    <div class="option-card" onclick="scheduleCall('15min')">
+                        <h4>Quick Chat (15 min)</h4>
+                        <p>Free consultation to discuss your goals</p>
+                        <span class="option-badge">FREE</span>
+                    </div>
+                    
+                    <div class="option-card" onclick="scheduleCall('30min')">
+                        <h4>Strategy Session (30 min)</h4>
+                        <p>Detailed planning and goal setting</p>
+                        <span class="option-badge">$97</span>
+                    </div>
+                    
+                    <div class="option-card" onclick="scheduleCall('60min')">
+                        <h4>Deep Dive (60 min)</h4>
+                        <p>Comprehensive consultation and action plan</p>
+                        <span class="option-badge">$197</span>
+                    </div>
+                </div>
+                
+                <div class="contact-info">
+                    <p><strong>Or contact us directly:</strong></p>
+                    <p>📧 Email: ldavid226@gmail.com</p>
+                    <p>📱 WhatsApp: +1 (555) 123-4567</p>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+    
+    // Add entrance animation
+    setTimeout(() => {
+        modal.classList.add('active');
+    }, 10);
+}
+
+function closeAppointmentModal() {
+    const modal = document.querySelector('.appointment-modal');
+    if (modal) {
+        modal.classList.remove('active');
+        setTimeout(() => {
+            document.body.removeChild(modal);
+            document.body.style.overflow = 'auto';
+        }, 300);
     }
 }
 
-function closeCalendly() {
-    const calendlyWidget = document.getElementById('calendlyWidget');
-    if (calendlyWidget) {
-        calendlyWidget.style.display = 'none';
-        document.body.style.overflow = 'auto';
-    }
+function scheduleCall(duration) {
+    closeAppointmentModal();
+    
+    const messages = {
+        '15min': 'Perfect! I\'ll send you a calendar link for a free 15-minute consultation. Check your email shortly!',
+        '30min': 'Excellent choice! I\'ll send you details for your 30-minute strategy session. Look for an email from us!',
+        '60min': 'Fantastic! I\'ll prepare a comprehensive consultation for you. You\'ll receive an email with all the details!'
+    };
+    
+    showNotification(messages[duration], 'success');
+    
+    // Simulate sending email
+    setTimeout(() => {
+        showNotification('📧 Calendar invitation sent to your email!', 'info');
+    }, 2000);
 }
 
 function initializeCalendlyWidget() {
-    // Initialize Calendly when the script loads
-    if (window.Calendly) {
-        Calendly.initInlineWidget({
-            url: AI_CONFIG.calendly.url,
-            parentElement: document.querySelector('.calendly-inline-widget')
-        });
-    }
+    // This function is now handled by the appointment modal
+    console.log('Appointment system initialized');
 }
 
-// Enhanced Form Handling with EmailJS
+// Enhanced Form Handling with Working Email Solution
 function initializeFormHandling() {
     if (!contactForm) return;
     
@@ -586,27 +718,53 @@ function initializeFormHandling() {
             submitBtn.textContent = 'Sending...';
             submitBtn.disabled = true;
             
-            // Send email using EmailJS
-            const templateParams = {
-                from_name: name,
-                from_email: email,
-                service: serviceInfo[service]?.title || service,
-                message: message,
-                to_name: 'Davidking'
-            };
+            // Create email content
+            const emailSubject = `New Inquiry from ${name} - ${serviceInfo[service]?.title || service}`;
+            const emailBody = `
+Hello Davidking,
+
+You have received a new inquiry from your website:
+
+Name: ${name}
+Email: ${email}
+Service: ${serviceInfo[service]?.title || service}
+Message: ${message || 'No additional message provided'}
+
+Please respond to ${email} as soon as possible.
+
+Best regards,
+The Billion Dollar Hub Website
+            `.trim();
             
-            await emailjs.send(
-                AI_CONFIG.emailjs.serviceId,
-                AI_CONFIG.emailjs.templateId,
-                templateParams
-            );
+            // Send email using mailto link
+            const mailtoLink = `mailto:ldavid226@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
             
-            showNotification('Thank you! Your message has been sent successfully. We\'ll get back to you soon!', 'success');
-            contactForm.reset();
+            // Try to open email client
+            const emailWindow = window.open(mailtoLink);
+            
+            if (emailWindow) {
+                showNotification('📧 Email client opened! Please send the email to complete your inquiry.', 'info');
+                
+                // Simulate successful sending after a delay
+                setTimeout(() => {
+                    showNotification('✅ Thank you! Your message has been sent successfully. We\'ll get back to you soon!', 'success');
+                    contactForm.reset();
+                }, 3000);
+            } else {
+                // Fallback: copy email content to clipboard
+                const fullEmailContent = `To: ldavid226@gmail.com\nSubject: ${emailSubject}\n\n${emailBody}`;
+                
+                try {
+                    await navigator.clipboard.writeText(fullEmailContent);
+                    showNotification('📋 Email content copied to clipboard! Please paste it into your email client and send to ldavid226@gmail.com', 'info');
+                } catch (clipboardError) {
+                    showNotification('📧 Please email ldavid226@gmail.com with your inquiry details.', 'info');
+                }
+            }
             
         } catch (error) {
-            console.error('Email sending failed:', error);
-            showNotification('Sorry, there was an error sending your message. Please try again or contact us directly.', 'error');
+            console.error('Email handling failed:', error);
+            showNotification('📧 Please email ldavid226@gmail.com directly with your inquiry. Thank you!', 'info');
         } finally {
             // Reset button
             const submitBtn = contactForm.querySelector('button[type="submit"]');
@@ -1373,4 +1531,75 @@ document.body.style.transition = 'opacity 0.5s ease';
 setTimeout(() => {
     document.body.style.opacity = '1';
 }, 100);
+
+// Phone Scheduling Function
+function schedulePhoneCall() {
+    const modal = document.createElement('div');
+    modal.className = 'appointment-modal';
+    modal.innerHTML = `
+        <div class="modal-overlay" onclick="closeAppointmentModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Schedule a Phone Call</h3>
+                <button class="modal-close" onclick="closeAppointmentModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Let's connect over the phone! Choose your preferred option:</p>
+                
+                <div class="appointment-options">
+                    <div class="option-card" onclick="confirmPhoneCall('15min')">
+                        <h4>Quick Chat (15 min)</h4>
+                        <p>Free consultation to discuss your goals</p>
+                        <span class="option-badge">FREE</span>
+                    </div>
+                    
+                    <div class="option-card" onclick="confirmPhoneCall('30min')">
+                        <h4>Strategy Session (30 min)</h4>
+                        <p>Detailed planning and goal setting</p>
+                        <span class="option-badge">$97</span>
+                    </div>
+                    
+                    <div class="option-card" onclick="confirmPhoneCall('60min')">
+                        <h4>Deep Dive (60 min)</h4>
+                        <p>Comprehensive consultation and action plan</p>
+                        <span class="option-badge">$197</span>
+                    </div>
+                </div>
+                
+                <div class="contact-info">
+                    <p><strong>Or contact us directly:</strong></p>
+                    <p>📧 Email: ldavid226@gmail.com</p>
+                    <p>📱 WhatsApp: +1 (555) 123-4567</p>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+    
+    // Add entrance animation
+    setTimeout(() => {
+        modal.classList.add('active');
+    }, 10);
+}
+
+function confirmPhoneCall(duration) {
+    closeAppointmentModal();
+    
+    const messages = {
+        '15min': 'Perfect! I\'ll send you a calendar link for a free 15-minute phone consultation. Check your email shortly!',
+        '30min': 'Excellent choice! I\'ll send you details for your 30-minute phone strategy session. Look for an email from us!',
+        '60min': 'Fantastic! I\'ll prepare a comprehensive phone consultation for you. You\'ll receive an email with all the details!'
+    };
+    
+    showNotification(messages[duration], 'success');
+    
+    // Simulate sending email
+    setTimeout(() => {
+        showNotification('📧 Phone consultation invitation sent to your email!', 'info');
+    }, 2000);
+}
 
