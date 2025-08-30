@@ -21,8 +21,34 @@
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
     <!-- AI Chat Integration -->
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <!-- Stripe.js (for client-side redirectToCheckout when configured) -->
+    <script src="https://js.stripe.com/v3/"></script>
 </head>
 <body>
+    <!-- Live Notification Container -->
+    <div id="liveNotificationContainer" aria-live="polite"></div>
+
+    <!-- Admin live-toggle (visible when ?admin=1 in URL) -->
+    <div id="liveAdmin" style="display:none; position:fixed; right:16px; bottom:16px; z-index:12000;">
+        <button id="liveAdminToggle" class="btn btn-glow">Live Controls</button>
+        <div id="liveAdminPanel" style="display:none; margin-top:8px; padding:12px; background:var(--card-bg); border-radius:8px; box-shadow:var(--shadow-md); width:300px;">
+            <h4 style="margin:0 0 8px 0;">Go Live</h4>
+            <label style="font-size:0.9rem">Platform</label>
+            <select id="livePlatform" style="width:100%; margin-bottom:8px;">
+                <option value="youtube">YouTube</option>
+                <option value="twitch">Twitch</option>
+            </select>
+            <label style="font-size:0.9rem">Live URL</label>
+            <input id="liveUrl" type="url" placeholder="https://..." style="width:100%; margin-bottom:8px;" />
+            <label style="font-size:0.9rem">Message (optional)</label>
+            <input id="liveMessage" type="text" placeholder="DavidKing is live now!" style="width:100%; margin-bottom:8px;" />
+            <div style="display:flex; gap:8px;">
+                <button id="goLiveBtn" class="btn btn-primary" style="flex:1">Go Live</button>
+                <button id="endLiveBtn" class="btn" style="flex:1">End Live</button>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-secondary); margin-top:8px">Tip: add <code>?admin=1</code> to the URL to show this control. For automatic detection, I can add API-based checks (requires API keys).</p>
+        </div>
+    </div>
     <!-- Navigation -->
     <nav class="navbar">
         <div class="nav-container">
@@ -278,8 +304,8 @@
                 <div class="about-visual">
                     <div class="stats-grid">
                         <div class="stat">
-                            <div class="stat-number">$5K+</div>
-                            <div class="stat-label">Monthly Goal</div>
+                            <div class="stat-number">Client-First</div>
+                            <div class="stat-label">Approach</div>
                         </div>
                         <div class="stat">
                             <div class="stat-number">∞</div>
@@ -355,6 +381,12 @@
                     <h2>Ready to Begin Your Journey?</h2>
                     <p>Connect with The Billion Dollar Hub and discover how we can serve you with excellence and Kingdom purpose.</p>
                     
+                    <div id="profileUpscaler" class="profile-upscaler">
+                        <div class="upscaler-preview">
+                            <img id="profileImage" alt="Profile" src="assets/profile-8k.jpg" style="max-width:640px; width:100%; height:auto; border-radius:8px; display:block; margin-top:10px;" />
+                        </div>
+                    </div>
+
                     <div class="contact-methods">
                         <div class="contact-method">
                             <i class="fas fa-comments"></i>
@@ -366,7 +398,10 @@
                         <div class="contact-method">
                             <i class="fas fa-envelope"></i>
                             <h4>Email</h4>
-                            <p>ldavid226@gmail.com</p>
+                            <a class="contact-info-item" href="#" id="contactEmailLink" aria-label="Email ldavid226 at gmail dot com" onclick="sendEmail(); return false;">
+                                <i class="fas fa-envelope"></i>
+                                <span id="contactEmail">ldavid226@gmail.com</span>
+                            </a>
                             <button class="btn btn-secondary" onclick="sendEmail()">Send Email</button>
                         </div>
                         
@@ -379,9 +414,12 @@
                         
                         <div class="contact-method">
                             <i class="fas fa-phone"></i>
-                            <h4>Phone</h4>
-                            <p>Schedule a consultation call</p>
-                            <button class="btn btn-secondary" onclick="schedulePhoneCall()">Schedule Call</button>
+                            <h4>Text Me</h4>
+                            <a class="contact-info-item" href="#" id="contactPhoneLink" onclick="textMe(event)" aria-label="Text +1 (803) 233-5655 (opens SMS or WhatsApp)">
+                                <i class="fas fa-phone"></i>
+                                <span id="contactPhone">(803) 233-5655</span>
+                            </a>
+                            <button class="btn btn-secondary" onclick="textMe(event)" aria-label="Text me">Text Me</button>
                         </div>
                     </div>
                 </div>
@@ -456,10 +494,12 @@
                         <h4>Connect</h4>
                         <div class="social-links">
                             <a href="https://www.facebook.com/isaiahd226/" target="_blank" rel="noopener noreferrer" title="Follow Davidking on Facebook"><i class="fab fa-facebook"></i></a>
-                            <a href="#" target="_blank" rel="noopener noreferrer" title="Follow Davidking on Twitter"><i class="fab fa-twitter"></i></a>
+                            <a href="https://x.com/MusicKingD17424" target="_blank" rel="noopener noreferrer" title="Follow Davidking on X"><i class="fab fa-twitter"></i></a>
                             <a href="https://www.instagram.com/musicking_davidking/" target="_blank" rel="noopener noreferrer" title="Follow Davidking on Instagram"><i class="fab fa-instagram"></i></a>
-                            <a href="#" target="_blank" rel="noopener noreferrer" title="Connect with Davidking on LinkedIn"><i class="fab fa-linkedin"></i></a>
-                            <a href="#" target="_blank" rel="noopener noreferrer" title="Subscribe to Davidking on YouTube"><i class="fab fa-youtube"></i></a>
+                            <a href="https://www.twitch.tv/mkdavidking" target="_blank" rel="noopener noreferrer" title="Watch Davidking on Twitch"><i class="fab fa-twitch"></i></a>
+                            <a href="https://www.tiktok.com/@musicking_davidking?lang=en" target="_blank" rel="noopener noreferrer" title="Follow Davidking on TikTok"><i class="fab fa-tiktok"></i></a>
+                            <a href="https://www.linkedin.com/in/davidkingcreate/" target="_blank" rel="noopener noreferrer" title="Connect with Davidking on LinkedIn"><i class="fab fa-linkedin"></i></a>
+                            <a href="https://www.youtube.com/@MusickingDavidKing" target="_blank" rel="noopener noreferrer" title="Subscribe to Davidking on YouTube"><i class="fab fa-youtube"></i></a>
                         </div>
                     </div>
                 </div>
@@ -482,7 +522,7 @@
                 </button>
             </div>
             <div class="calendly-content">
-                <div class="calendly-inline-widget" data-url="https://calendly.com/davidking-consultation/30min"></div>
+                <div class="calendly-inline-widget" data-url="https://calendly.com/davidkinghub"></div>
             </div>
         </div>
     </div>
@@ -501,7 +541,8 @@
         <div class="chat-messages" id="chatMessages">
             <div class="message bot">
                 <div class="message-content">
-                    <p>Hello! I'm your AI assistant from The Billion Dollar Hub. How can I serve you today?</p>
+                    <p>Hello! I'm your AI assistant from The Billion Dollar Hub. Which service are you interested in today — music, ministry, coaching, web, fitness, insurance, speaking, content, or support?</p>
+                    <p>If you're ready, please also share your name and email so I can send a confirmation when we book a quick intro call.</p>
                 </div>
             </div>
         </div>
