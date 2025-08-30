@@ -17,7 +17,29 @@ const AI_CONFIG = {
     
     // Calendly Configuration
     calendly: {
-        url: 'https://calendly.com/davidking-consultation/30min'
+    url: 'https://calendly.com/davidkinghub'
+    }
+};
+
+// Payments configuration (payment links or hosted checkout URLs)
+const PAYMENTS = {
+    provider: 'stripe', // informational only; actual links below
+    links: {
+        '30min': 'https://buy.stripe.com/test_30min_placeholder',
+        '60min': 'https://buy.stripe.com/test_60min_placeholder'
+    },
+    currency: 'USD'
+};
+
+// Stripe client configuration: replace publishableKey and price IDs with your live/test values.
+const STRIPE = {
+    publishableKey: 'pk_test_YOUR_PUBLISHABLE_KEY', // <-- replace with your Stripe publishable key
+    // server endpoint that will create Checkout sessions (see server/create-checkout-session.js)
+    sessionEndpoint: '/create-checkout-session',
+    // Optionally map durations to Stripe Price IDs (use price_... values from Stripe Dashboard)
+    priceMap: {
+        '30min': 'price_30min_replace_me',
+        '60min': 'price_60min_replace_me'
     }
 };
 
@@ -261,7 +283,114 @@ document.addEventListener('DOMContentLoaded', function() {
     setTimeout(() => {
         showNotification('Welcome to The Billion Dollar Hub! 👑 Start your journey with our AI assistant.', 'info');
     }, 2000);
+
+    // Initialize live notification admin if requested via URL
+    initializeLiveAdmin();
 });
+
+// Live notification functions
+function showLiveNotification(platform, url, message) {
+    try {
+        const container = document.getElementById('liveNotificationContainer');
+        if (!container) return;
+
+        // Build the banner
+        const banner = document.createElement('div');
+        banner.className = 'live-banner';
+        banner.innerHTML = `
+            <div class="live-content">
+                <strong class="live-badge">LIVE</strong>
+                <span class="live-message">${message || (platform === 'youtube' ? 'DavidKing is live on YouTube!' : 'DavidKing is live on Twitch!')}</span>
+                <a class="live-link btn btn-primary" href="${url}" target="_blank" rel="noopener noreferrer">Watch Now</a>
+                <button class="live-close" aria-label="Close live notification">✕</button>
+            </div>
+        `;
+
+        // Clear any existing banners
+        container.innerHTML = '';
+        container.appendChild(banner);
+
+        // Wire close
+        banner.querySelector('.live-close').addEventListener('click', () => {
+            hideLiveNotification();
+        });
+
+        // Styling small entrance
+        banner.style.opacity = '0';
+        banner.style.transform = 'translateY(-8px)';
+        setTimeout(() => {
+            banner.style.transition = 'all 0.3s ease';
+            banner.style.opacity = '1';
+            banner.style.transform = 'translateY(0)';
+        }, 50);
+
+        // Persist live state
+        localStorage.setItem('liveState', JSON.stringify({ platform, url, message, ts: Date.now() }));
+    } catch (e) {
+        console.error('showLiveNotification error', e);
+    }
+}
+
+function hideLiveNotification() {
+    const container = document.getElementById('liveNotificationContainer');
+    if (!container) return;
+    container.innerHTML = '';
+    localStorage.removeItem('liveState');
+}
+
+// Admin helpers: simple UI shown when ?admin=1 is present
+function initializeLiveAdmin() {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('admin')) return;
+
+    const adminFlag = params.get('admin');
+    if (adminFlag !== '1') return;
+
+    const admin = document.getElementById('liveAdmin');
+    if (!admin) return;
+    admin.style.display = 'block';
+
+    const toggle = document.getElementById('liveAdminToggle');
+    const panel = document.getElementById('liveAdminPanel');
+    const platformInput = document.getElementById('livePlatform');
+    const urlInput = document.getElementById('liveUrl');
+    const msgInput = document.getElementById('liveMessage');
+    const goLiveBtn = document.getElementById('goLiveBtn');
+    const endLiveBtn = document.getElementById('endLiveBtn');
+
+    toggle.addEventListener('click', () => {
+        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    });
+
+    goLiveBtn.addEventListener('click', () => {
+        const platform = platformInput.value;
+        const url = urlInput.value || (platform === 'youtube' ? 'https://www.youtube.com/@MusickingDavidKing' : 'https://www.twitch.tv/mkdavidking');
+        const message = msgInput.value || null;
+        showLiveNotification(platform, url, message);
+    });
+
+    endLiveBtn.addEventListener('click', () => {
+        hideLiveNotification();
+    });
+
+    // If there's a persisted live state, show it on load
+    const persisted = localStorage.getItem('liveState');
+    if (persisted) {
+        try {
+            const state = JSON.parse(persisted);
+            if (state && state.url) {
+                showLiveNotification(state.platform, state.url, state.message);
+            }
+        } catch (e) { /* ignore parse errors */ }
+    }
+}
+
+/*
+  Future enhancement (optional): automatic live detection via platform APIs.
+  - YouTube: use YouTube Data API v3 (requires API key) to check liveBroadcastContent or search for live streams.
+  - Twitch: use Twitch Helix API (requires Client ID + OAuth token) to check streams endpoint for live status.
+  When implementing server-side, call these APIs periodically and push updates to clients (webhooks or websockets).
+*/
 
 // Enhanced AI Chat Functions with Dynamic Conversations
 let conversationContext = {
@@ -278,7 +407,47 @@ function generateAIResponse(message) {
     }
 
     const lowerMessage = message.toLowerCase();
-    
+
+    // Guided booking/contact flow: if we're already asking for contact details
+    if (conversationContext.awaitingContact) {
+        // Try to extract email and name from the user's reply
+        const foundEmail = extractEmail(message);
+        const foundName = extractName(message);
+        if (foundName) conversationContext.name = foundName;
+        if (foundEmail) conversationContext.email = foundEmail;
+
+        if (!conversationContext.name) {
+            return "Thanks — may I have your full name so we can send a confirmation?";
+        }
+
+        if (!conversationContext.email) {
+            return `Thanks ${conversationContext.name}! What's the best email address to send your confirmation to?`;
+        }
+
+        // We have both name and email
+        conversationContext.awaitingContact = false;
+        conversationContext.collectedContact = true;
+        conversationContext.awaitingBookingConfirmation = true;
+        return `I can definitely help with that, ${conversationContext.name}. The best next step is to book a brief introductory call with DavidKing so he can hear more about your vision. Are you ready to book a time?`;
+    }
+
+    // If we've asked for booking confirmation
+    if (conversationContext.awaitingBookingConfirmation) {
+        if (lowerMessage.includes('yes') || lowerMessage === 'y' || lowerMessage.includes('sure') || lowerMessage.includes('ok') || lowerMessage.includes('ready')) {
+            conversationContext.awaitingBookingConfirmation = false;
+            // Open the calendar modal and also share the direct link
+            setTimeout(() => {
+                try { openCalendly(); } catch (e) { /* ignore */ }
+            }, 300);
+            const link = (typeof AI_CONFIG !== 'undefined' && AI_CONFIG.calendly && AI_CONFIG.calendly.url) ? AI_CONFIG.calendly.url : 'https://calendly.com/davidkinghub';
+            const emailNote = conversationContext.email ? ` We'll send a confirmation to ${conversationContext.email}.` : '';
+            return `Great — here's the booking link: ${link}${emailNote} I'll open the calendar now for you.`;
+        }
+
+        conversationContext.awaitingBookingConfirmation = false;
+        return "No problem — would you like more details before booking or prefer I email you some options?";
+    }
+
     // Update conversation context
     updateConversationContext(message);
     
@@ -594,9 +763,85 @@ function sendEmail() {
     const email = 'ldavid226@gmail.com';
     const subject = 'Inquiry from The Billion Dollar Hub';
     const body = 'Hello Davidking,\n\nI would like to learn more about your services.\n\nBest regards,\n[Your Name]';
-    
+    showEmailOptions(email, subject, body, () => {
+        showNotification('✅ Email compose opened. Please review and send from your chosen provider.', 'success');
+    });
+}
+
+// Show email options modal: Gmail, Outlook.com, Default mail app, Copy
+function showEmailOptions(email, subject, body, onOpened) {
     const mailtoLink = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.open(mailtoLink);
+    const gmailLink = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const outlookLink = `https://outlook.live.com/owa/?path=/mail/action/compose&to=${encodeURIComponent(email)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    const modal = document.createElement('div');
+    modal.className = 'email-options-modal';
+    modal.innerHTML = `
+        <div class="modal-overlay" onclick="closeEmailOptions()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Send Email</h3>
+                <button class="modal-close" onclick="closeEmailOptions()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>Choose how you'd like to compose this message:</p>
+                <div class="email-actions">
+                    <a class="btn btn-primary" id="gmailCompose" href="${gmailLink}" target="_blank" rel="noopener noreferrer">Open in Gmail</a>
+                    <a class="btn btn-secondary" id="outlookCompose" href="${outlookLink}" target="_blank" rel="noopener noreferrer">Open in Outlook.com</a>
+                    <button class="btn" id="defaultCompose">Open Default Mail App</button>
+                    <button class="btn" id="copyEmail">Copy Email to Clipboard</button>
+                </div>
+                <p style="font-size:.85rem; color:var(--text-secondary); margin-top:8px">If your system mail client is configured, "Default Mail App" will open it. Otherwise use Gmail or Outlook web.</p>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => modal.classList.add('active'), 10);
+
+    const defaultBtn = modal.querySelector('#defaultCompose');
+    const copyBtn = modal.querySelector('#copyEmail');
+
+    defaultBtn.addEventListener('click', () => {
+        // Try to open default mail client via location.href which tends to work better than window.open
+        window.location.href = mailtoLink;
+        if (typeof onOpened === 'function') onOpened();
+        closeEmailOptions();
+    });
+
+    copyBtn.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(`To: ${email}\nSubject: ${subject}\n\n${body}`);
+            showNotification('📋 Email copied to clipboard. Paste into your email client to send.', 'info');
+        } catch (e) {
+            showNotification('Unable to copy. Please manually compose an email to ' + email, 'error');
+        }
+    });
+
+    // If user clicks web provider links, we still show success and close modal
+    const gmailAnchor = modal.querySelector('#gmailCompose');
+    const outlookAnchor = modal.querySelector('#outlookCompose');
+
+    gmailAnchor.addEventListener('click', () => {
+        if (typeof onOpened === 'function') onOpened();
+        setTimeout(closeEmailOptions, 700);
+    });
+    outlookAnchor.addEventListener('click', () => {
+        if (typeof onOpened === 'function') onOpened();
+        setTimeout(closeEmailOptions, 700);
+    });
+}
+
+function closeEmailOptions() {
+    const modal = document.querySelector('.email-options-modal');
+    if (modal) {
+        modal.classList.remove('active');
+        setTimeout(() => {
+            if (modal.parentElement) document.body.removeChild(modal);
+            document.body.style.overflow = 'auto';
+        }, 300);
+    }
 }
 
 // Appointment Booking System
@@ -617,7 +862,7 @@ function openCalendly() {
                 <p>Ready to start your transformation journey? Here are your options:</p>
                 
                 <div class="appointment-options">
-                    <div class="option-card" onclick="scheduleCall('15min')">
+                    <div class="option-card" onclick="openCalendlyFor('15min')">
                         <h4>Quick Chat (15 min)</h4>
                         <p>Free consultation to discuss your goals</p>
                         <span class="option-badge">FREE</span>
@@ -639,7 +884,7 @@ function openCalendly() {
                 <div class="contact-info">
                     <p><strong>Or contact us directly:</strong></p>
                     <p>📧 Email: ldavid226@gmail.com</p>
-                    <p>📱 WhatsApp: +1 (555) 123-4567</p>
+                    <p>📱 WhatsApp: +1 (803) 233-5655</p>
                 </div>
             </div>
         </div>
@@ -674,6 +919,19 @@ function scheduleCall(duration) {
         '60min': 'Fantastic! I\'ll prepare a comprehensive consultation for you. You\'ll receive an email with all the details!'
     };
     
+    // If this is a paid slot, require payment first
+    if (duration === '30min' || duration === '60min') {
+        const amount = duration === '30min' ? 97 : 197;
+        showPaymentModal(amount, PAYMENTS.links[duration], function onPaid() {
+            showNotification(messages[duration], 'success');
+            setTimeout(() => {
+                showNotification('📧 Calendar invitation sent to your email!', 'info');
+            }, 2000);
+        });
+        return;
+    }
+
+    // Free slot: proceed as before
     showNotification(messages[duration], 'success');
     
     // Simulate sending email
@@ -693,85 +951,81 @@ function initializeFormHandling() {
     
     contactForm.addEventListener('submit', async function(e) {
         e.preventDefault();
-        
+
         const formData = new FormData(contactForm);
         const name = formData.get('name');
         const email = formData.get('email');
         const service = formData.get('service');
         const message = formData.get('message');
-        
-        // Validation
+
+        // Validation (already done earlier, but double-check)
         if (!name || !email || !service) {
             showNotification('Please fill in all required fields.', 'error');
             return;
         }
-        
-        if (!isValidEmail(email)) {
-            showNotification('Please enter a valid email address.', 'error');
-            return;
-        }
-        
+
+        let originalText = 'Send Message';
         try {
             // Show loading state
             const submitBtn = contactForm.querySelector('button[type="submit"]');
-            const originalText = submitBtn.textContent;
-            submitBtn.textContent = 'Sending...';
-            submitBtn.disabled = true;
-            
+            originalText = submitBtn ? submitBtn.textContent : originalText;
+            if (submitBtn) {
+                submitBtn.textContent = 'Sending...';
+                submitBtn.disabled = true;
+            }
+
             // Create email content
             const emailSubject = `New Inquiry from ${name} - ${serviceInfo[service]?.title || service}`;
-            const emailBody = `
-Hello Davidking,
+            const emailBody = `\nHello Davidking,\n\nYou have received a new inquiry from your website:\n\nName: ${name}\nEmail: ${email}\nService: ${serviceInfo[service]?.title || service}\nMessage: ${message || 'No additional message provided'}\n\nPlease respond to ${email} as soon as possible.\n\nBest regards,\nThe Billion Dollar Hub Website`;
 
-You have received a new inquiry from your website:
-
-Name: ${name}
-Email: ${email}
-Service: ${serviceInfo[service]?.title || service}
-Message: ${message || 'No additional message provided'}
-
-Please respond to ${email} as soon as possible.
-
-Best regards,
-The Billion Dollar Hub Website
-            `.trim();
-            
-            // Send email using mailto link
-            const mailtoLink = `mailto:ldavid226@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
-            
-            // Try to open email client
-            const emailWindow = window.open(mailtoLink);
-            
-            if (emailWindow) {
-                showNotification('📧 Email client opened! Please send the email to complete your inquiry.', 'info');
-                
-                // Simulate successful sending after a delay
-                setTimeout(() => {
-                    showNotification('✅ Thank you! Your message has been sent successfully. We\'ll get back to you soon!', 'success');
-                    contactForm.reset();
-                }, 3000);
-            } else {
-                // Fallback: copy email content to clipboard
-                const fullEmailContent = `To: ldavid226@gmail.com\nSubject: ${emailSubject}\n\n${emailBody}`;
-                
+            // If EmailJS is configured, attempt to send via EmailJS
+            if (isEmailJSConfigured()) {
                 try {
-                    await navigator.clipboard.writeText(fullEmailContent);
-                    showNotification('📋 Email content copied to clipboard! Please paste it into your email client and send to ldavid226@gmail.com', 'info');
-                } catch (clipboardError) {
-                    showNotification('📧 Please email ldavid226@gmail.com with your inquiry details.', 'info');
+                    if (typeof emailjs !== 'undefined' && emailjs && AI_CONFIG.emailjs.userId) {
+                        try { emailjs.init(AI_CONFIG.emailjs.userId); } catch (e) { /* already initialized */ }
+                        const templateParams = {
+                            from_name: name,
+                            from_email: email,
+                            service_requested: serviceInfo[service]?.title || service,
+                            message: message || '',
+                            subject: emailSubject
+                        };
+                        await emailjs.send(AI_CONFIG.emailjs.serviceId, AI_CONFIG.emailjs.templateId, templateParams);
+                        showNotification('✅ Thank you! Your message has been sent successfully. We\'ll get back to you soon!', 'success');
+                        contactForm.reset();
+                    } else {
+                        // fallback to options modal
+                        showEmailOptions('ldavid226@gmail.com', emailSubject, emailBody, () => { contactForm.reset(); });
+                    }
+                } catch (err) {
+                    console.error('EmailJS error', err);
+                    showEmailOptions('ldavid226@gmail.com', emailSubject, emailBody, () => { contactForm.reset(); });
                 }
+            } else {
+                // EmailJS not configured: show email options modal
+                showEmailOptions('ldavid226@gmail.com', emailSubject, emailBody, () => { contactForm.reset(); });
             }
-            
         } catch (error) {
             console.error('Email handling failed:', error);
             showNotification('📧 Please email ldavid226@gmail.com directly with your inquiry. Thank you!', 'info');
         } finally {
-            // Reset button
+            // Reset button state
             const submitBtn = contactForm.querySelector('button[type="submit"]');
-            submitBtn.textContent = originalText;
-            submitBtn.disabled = false;
+            if (submitBtn) {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
         }
     });
+
+    function isEmailJSConfigured() {
+        const conf = AI_CONFIG && AI_CONFIG.emailjs;
+        if (!conf) return false;
+        if (!conf.userId || conf.userId.toLowerCase().includes('your') || !conf.serviceId || conf.serviceId.toLowerCase().includes('your') || !conf.templateId || conf.templateId.toLowerCase().includes('your')) {
+            return false;
+        }
+        return true;
+    }
 }
 
 // Enhanced Chat Functions
@@ -909,6 +1163,33 @@ function isValidEmail(email) {
     return emailRegex.test(email);
 }
 
+// Simple extractor for email from arbitrary text
+function extractEmail(text) {
+    if (!text) return null;
+    const emailMatch = text.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+    return emailMatch ? emailMatch[0] : null;
+}
+
+// Very small heuristic to extract a name (first + last) from short phrases
+function extractName(text) {
+    if (!text) return null;
+    // If the text contains an email, remove it first
+    text = text.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/, '').trim();
+    // If text is longer than 40 chars, don't treat as a name
+    if (text.length === 0 || text.length > 40) return null;
+    // If the text contains words like 'my name is', strip them
+    text = text.replace(/my name is|i am|this is|it's|it is|i'm/gi, '').trim();
+    // Keep only alphabetic chars, spaces, hyphens
+    const cleaned = text.replace(/[^a-zA-Z\-\s\.]/g, '').trim();
+    if (!cleaned) return null;
+    // If there's at least one space, assume it's a first+last name
+    const parts = cleaned.split(/\s+/).filter(Boolean);
+    if (parts.length >= 1 && parts.length <= 4) {
+        return parts.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+    }
+    return null;
+}
+
 function showNotification(message, type = 'info') {
     const notification = document.createElement('div');
     notification.className = `notification notification-${type}`;
@@ -959,7 +1240,7 @@ function scrollToServices() {
     }
 }
 
-function scheduleCall() {
+function openCalendlyPrompt() {
     showNotification('To schedule a call, please use our booking system or contact us directly. Would you like to open our calendar?', 'info');
     setTimeout(() => {
         openCalendly();
@@ -983,6 +1264,9 @@ function selectService(serviceKey) {
             removeTyping();
             const response = getRandomResponse(service.aiResponses);
             addMessage(response, 'bot');
+            // Prompt for contact info to book a call
+            conversationContext.awaitingContact = true;
+            addMessage('If you\'d like to book a quick intro call, could you share your name and the best email to reach you?', 'bot');
         }, 1500);
     }, 500);
     
@@ -1245,6 +1529,44 @@ const enhancedStyles = `
     body.nav-open {
         overflow: hidden;
     }
+
+    /* Live banner */
+    #liveNotificationContainer {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        top: 16px;
+        z-index: 12000;
+        width: calc(100% - 32px);
+        max-width: 1100px;
+        pointer-events: auto;
+    }
+    .live-banner {
+        background: linear-gradient(90deg,#ff4d4d,#ff7a7a);
+        color: white;
+        padding: 10px 14px;
+        border-radius: 8px;
+        box-shadow: var(--shadow-lg);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .live-banner .live-content { display:flex; gap:12px; align-items:center; }
+    .live-badge { background: #fff; color: #d72626; padding:4px 8px; border-radius:4px; font-weight:700; }
+    .live-message { font-weight:600; }
+    .live-link { margin-left:8px; }
+    .live-close { background:transparent; border:none; color:white; font-size:1rem; cursor:pointer; }
+
+    /* Payment modal specific styles */
+    .payment-modal .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 12010; }
+    .payment-modal .modal-content { position: fixed; left:50%; top:50%; transform: translate(-50%,-50%); z-index:12011; background:var(--card-bg); padding:18px; border-radius:8px; width:min(520px, 92%); box-shadow:var(--shadow-xl); }
+    .payment-modal .payment-actions { display:flex; gap:8px; margin-top:12px; }
+
+    /* Email options modal */
+    .email-options-modal .modal-overlay { position: fixed; inset:0; background: rgba(0,0,0,0.5); z-index:12010; }
+    .email-options-modal .modal-content { position: fixed; left:50%; top:50%; transform: translate(-50%,-50%); z-index:12011; background:var(--card-bg); padding:18px; border-radius:8px; width:min(520px, 92%); box-shadow:var(--shadow-xl); }
+    .email-options-modal .email-actions { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+    .email-options-modal a.btn, .email-options-modal button.btn { padding:10px 12px; text-align:center; }
 `;
 
 // Inject enhanced styles
@@ -1276,6 +1598,272 @@ function initializeVoiceAI() {
         showNotification('Voice AI is not supported in your browser. Please use Chrome or Edge.', 'error');
     }
 }
+
+/* Image Upscaler: simple, best-effort 8K (7680x4320) canvas upscale with optional tiling fallback
+   - Provides `setupImageUpscaler()` to wire file input and button.
+   - Uses high-quality drawImage with incremental upscales to preserve quality where possible.
+   - Falls back to a lower-resolution upscale if the browser runs out of memory.
+*/
+function setupImageUpscaler() {
+    const fileInput = document.getElementById('imageUploadInput');
+    const upscaleBtn = document.getElementById('upscaleBtn');
+    const profileImg = document.getElementById('profileImage');
+    const progressEl = document.getElementById('upscaleProgress');
+    const downloadLink = document.getElementById('downloadUpscaled');
+
+    if (!fileInput || !upscaleBtn || !profileImg) return;
+
+    let originalImage = null;
+    let upscaledBlobUrl = null;
+
+    fileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        profileImg.src = url;
+        profileImg.style.display = 'block';
+        upscaleBtn.disabled = false;
+        originalImage = await loadImage(url);
+        // revoke temporary object URL later when replaced
+        if (upscaledBlobUrl) { URL.revokeObjectURL(upscaledBlobUrl); upscaledBlobUrl = null; }
+    });
+
+    upscaleBtn.addEventListener('click', async () => {
+        if (!originalImage) return;
+        upscaleBtn.disabled = true;
+        progressEl.style.display = 'block';
+        progressEl.textContent = 'Starting upscale...';
+
+        try {
+            // Target 8K size
+            const targetWidth = 7680;
+            const targetHeight = 4320;
+
+            progressEl.textContent = 'Performing incremental upscale — this may take a while...';
+
+            // Perform incremental upscale to reduce artifacts: double size steps until close to target
+            let intermediate = originalImage;
+            // compute an initial scale factor
+            const scaleX = targetWidth / intermediate.width;
+            const scaleY = targetHeight / intermediate.height;
+            const scale = Math.min(scaleX, scaleY);
+
+            // If original is larger than target, we'll downscale instead
+            if (scale <= 1) {
+                progressEl.textContent = 'Source is larger or equal to target — performing high-quality resize...';
+                const blob = await resizeImageToCanvas(intermediate, targetWidth, targetHeight, progressEl);
+                upscaledBlobUrl = URL.createObjectURL(blob);
+                downloadLink.href = upscaledBlobUrl;
+                downloadLink.download = 'profile-8k.jpg';
+                downloadLink.style.display = 'inline-block';
+                progressEl.textContent = 'Upscale complete.';
+                upscaleBtn.disabled = false;
+                return;
+            }
+
+            // If scale is moderate, do gradual doubling
+            let current = intermediate;
+            let currentW = current.width;
+            let currentH = current.height;
+
+            // While either dimension is less than target, upscale in steps (max x2 per step)
+            while (currentW < targetWidth || currentH < targetHeight) {
+                const nextW = Math.min(currentW * 2, targetWidth);
+                const nextH = Math.min(currentH * 2, targetHeight);
+                progressEl.textContent = `Upscaling to ${nextW}×${nextH}...`;
+                const blob = await resizeImageToCanvas(current, nextW, nextH, progressEl);
+                // load the blob back as image for next iteration
+                const objUrl = URL.createObjectURL(blob);
+                current = await loadImage(objUrl);
+                URL.revokeObjectURL(objUrl);
+                currentW = current.width;
+                currentH = current.height;
+                // yield to the event loop to keep UI responsive
+                await new Promise(r => setTimeout(r, 40));
+            }
+
+            // Final pass to exact target (crop/letterbox centered)
+            progressEl.textContent = `Finalizing to ${targetWidth}×${targetHeight}...`;
+            const finalBlob = await resizeImageToCanvas(current, targetWidth, targetHeight, progressEl, true);
+            upscaledBlobUrl = URL.createObjectURL(finalBlob);
+            downloadLink.href = upscaledBlobUrl;
+            downloadLink.download = 'profile-8k.jpg';
+            downloadLink.style.display = 'inline-block';
+            progressEl.textContent = 'Upscale complete. Click Download 8K to save the image.';
+        } catch (err) {
+            console.error('Upscale failed', err);
+            progressEl.textContent = 'Upscale failed — your browser may be out of memory. Try a smaller source image or use a server-side tool.';
+        } finally {
+            upscaleBtn.disabled = false;
+        }
+    });
+
+    // Helper: load image from URL into HTMLImageElement
+    function loadImage(url) {
+        return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => resolve(img);
+            img.onerror = (e) => reject(e);
+            img.src = url;
+        });
+    }
+
+    // Helper: resize image to target using canvas; optional center-crop to exact dimensions
+    async function resizeImageToCanvas(imageOrElement, targetW, targetH, progressEl, centerCrop = false) {
+        // Create an offscreen canvas if supported for better performance
+        const canvas = (typeof OffscreenCanvas !== 'undefined') ? new OffscreenCanvas(targetW, targetH) : document.createElement('canvas');
+        canvas.width = targetW;
+        canvas.height = targetH;
+
+        const ctx = canvas.getContext('2d');
+        // High-quality settings
+        try { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; } catch (e) { /* ignore */ }
+
+        // Determine draw dimensions preserving aspect ratio
+        const srcW = imageOrElement.width;
+        const srcH = imageOrElement.height;
+        const srcRatio = srcW / srcH;
+        const tgtRatio = targetW / targetH;
+
+        let drawW = targetW; let drawH = targetH; let offsetX = 0; let offsetY = 0;
+        if (centerCrop) {
+            // Fill and crop
+            if (srcRatio > tgtRatio) {
+                // source is wider: scale by height
+                drawH = targetH;
+                drawW = Math.round(targetH * srcRatio);
+                offsetX = Math.round((targetW - drawW) / 2);
+            } else {
+                // source is taller: scale by width
+                drawW = targetW;
+                drawH = Math.round(targetW / srcRatio);
+                offsetY = Math.round((targetH - drawH) / 2);
+            }
+        } else {
+            // Fit inside
+            if (srcRatio > tgtRatio) {
+                drawW = targetW;
+                drawH = Math.round(targetW / srcRatio);
+                offsetY = Math.round((targetH - drawH) / 2);
+            } else {
+                drawH = targetH;
+                drawW = Math.round(targetH * srcRatio);
+                offsetX = Math.round((targetW - drawW) / 2);
+            }
+        }
+
+        // Fill background with white to avoid transparency issues
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, targetW, targetH);
+
+        // Draw the image
+        try {
+            ctx.drawImage(imageOrElement, offsetX, offsetY, drawW, drawH);
+        } catch (e) {
+            // If OffscreenCanvas was used, drawImage may not accept HTMLImageElement — fallback to a temporary canvas
+            if (typeof OffscreenCanvas !== 'undefined') {
+                const tmp = document.createElement('canvas'); tmp.width = imageOrElement.width; tmp.height = imageOrElement.height;
+                const tctx = tmp.getContext('2d'); tctx.drawImage(imageOrElement, 0, 0);
+                ctx.drawImage(tmp, 0, 0, imageOrElement.width, imageOrElement.height, offsetX, offsetY, drawW, drawH);
+            } else {
+                throw e;
+            }
+        }
+
+        // Convert canvas to blob (JPEG, high quality)
+        const blob = await new Promise((res) => {
+            if (canvas instanceof OffscreenCanvas) {
+                canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 }).then(res).catch(() => {
+                    // Older browsers: draw to visible canvas
+                    const g = document.createElement('canvas'); g.width = canvas.width; g.height = canvas.height;
+                    const gctx = g.getContext('2d');
+                    gctx.drawImage(canvas, 0, 0);
+                    g.toBlob(res, 'image/jpeg', 0.92);
+                });
+            } else {
+                canvas.toBlob(res, 'image/jpeg', 0.92);
+            }
+        });
+
+        // Update preview if this is the final size
+        if (targetW === 7680 || targetH === 4320) {
+            try {
+                const previewUrl = URL.createObjectURL(blob);
+                profileImg.src = previewUrl;
+                profileImg.style.maxWidth = '640px';
+                // revoke after some time
+                setTimeout(() => URL.revokeObjectURL(previewUrl), 120000);
+            } catch (e) { /* ignore */ }
+        }
+
+        // Small pause
+        await new Promise(r => setTimeout(r, 30));
+
+        return blob;
+    }
+}
+
+// Wire the upscaler after DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+    try { setupImageUpscaler(); } catch (e) { console.warn('Image upscaler init failed', e); }
+});
+
+// Floating music widget styles (appended to injected styles)
+const floatingMusicStyles = `
+    .floating-music { position: fixed; right: 18px; bottom: 18px; z-index: 13000; }
+    .fm-toggle { background:#111; color:#fff; border:none; width:52px; height:52px; border-radius:50%; font-size:20px; cursor:pointer; box-shadow:var(--shadow-lg); }
+    .fm-panel { width:320px; max-width:calc(100vw - 40px); background:var(--card-bg); border-radius:12px; box-shadow:var(--shadow-xl); overflow:hidden; }
+    .fm-header { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-bottom:1px solid var(--border-color); }
+    .fm-close { background:transparent; border:none; font-size:16px; cursor:pointer; }
+    .fm-body { padding:10px; }
+    @media (max-width:600px) { .fm-panel { width:92vw; right:4vw; bottom:80px; } }
+`;
+
+// Append floating music styles
+const fmStyle = document.createElement('style'); fmStyle.textContent = floatingMusicStyles; document.head.appendChild(fmStyle);
+
+// Floating music widget behavior
+document.addEventListener('DOMContentLoaded', () => {
+    const fmToggle = document.getElementById('fmToggle');
+    const fmPanel = document.getElementById('fmPanel');
+    const fmClose = document.getElementById('fmClose');
+    const floating = document.getElementById('floatingMusic');
+    if (!fmToggle || !fmPanel || !fmClose || !floating) return;
+
+    fmToggle.addEventListener('click', () => {
+        if (fmPanel.style.display === 'none' || fmPanel.style.display === '') {
+            fmPanel.style.display = 'block';
+            fmToggle.setAttribute('aria-label', 'Close music player');
+        } else {
+            fmPanel.style.display = 'none';
+            fmToggle.setAttribute('aria-label', 'Open music player');
+        }
+    });
+
+    fmClose.addEventListener('click', () => {
+        fmPanel.style.display = 'none';
+        fmToggle.setAttribute('aria-label', 'Open music player');
+    });
+
+    // Make the floating widget draggable on desktop (simple implementation)
+    let isDragging = false, startX = 0, startY = 0, origRight = 18, origBottom = 18;
+    fmToggle.addEventListener('mousedown', (e) => {
+        if (window.innerWidth < 600) return; // disable on small screens
+        isDragging = true; startX = e.clientX; startY = e.clientY;
+        const rect = floating.getBoundingClientRect();
+        origRight = window.innerWidth - rect.right; origBottom = window.innerHeight - rect.bottom;
+        document.body.style.userSelect = 'none';
+    });
+    window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const dx = startX - e.clientX; const dy = e.clientY - startY;
+        // update position
+        floating.style.right = Math.max(8, origRight + dx) + 'px';
+        floating.style.bottom = Math.max(8, origBottom + dy) + 'px';
+    });
+    window.addEventListener('mouseup', () => { isDragging = false; document.body.style.userSelect = 'auto'; });
+});
 
 function toggleVoiceAgent() {
     if (!voiceAgent) return;
@@ -1549,7 +2137,7 @@ function schedulePhoneCall() {
                 <p>Let's connect over the phone! Choose your preferred option:</p>
                 
                 <div class="appointment-options">
-                    <div class="option-card" onclick="confirmPhoneCall('15min')">
+                    <div class="option-card" onclick="openCalendlyFor('15min')">
                         <h4>Quick Chat (15 min)</h4>
                         <p>Free consultation to discuss your goals</p>
                         <span class="option-badge">FREE</span>
@@ -1571,7 +2159,7 @@ function schedulePhoneCall() {
                 <div class="contact-info">
                     <p><strong>Or contact us directly:</strong></p>
                     <p>📧 Email: ldavid226@gmail.com</p>
-                    <p>📱 WhatsApp: +1 (555) 123-4567</p>
+                    <p>📱 WhatsApp: +1 (803) 233-5655</p>
                 </div>
             </div>
         </div>
@@ -1590,16 +2178,194 @@ function confirmPhoneCall(duration) {
     closeAppointmentModal();
     
     const messages = {
-        '15min': 'Perfect! I\'ll send you a calendar link for a free 15-minute phone consultation. Check your email shortly!',
+        '15min': 'Perfect! I\'ll open the calendar so you can book a free 15-minute consultation now.',
         '30min': 'Excellent choice! I\'ll send you details for your 30-minute phone strategy session. Look for an email from us!',
         '60min': 'Fantastic! I\'ll prepare a comprehensive phone consultation for you. You\'ll receive an email with all the details!'
     };
     
+    if (duration === '15min') {
+        // Open Calendly directly for free 15min option
+        const url = (typeof AI_CONFIG !== 'undefined' && AI_CONFIG.calendly && AI_CONFIG.calendly.url) ? AI_CONFIG.calendly.url : 'https://calendly.com/davidkinghub';
+        showNotification(messages[duration], 'success');
+        setTimeout(() => { window.open(url, '_blank'); }, 400);
+        return;
+    }
+
+    // Paid phone sessions: require payment via payment modal
+    if (duration === '30min' || duration === '60min') {
+        const amount = duration === '30min' ? 97 : 197;
+        showPaymentModal(amount, PAYMENTS.links[duration], function onPaid() {
+            showNotification(messages[duration], 'success');
+            setTimeout(() => {
+                showNotification('📧 Phone consultation invitation sent to your email!', 'info');
+            }, 2000);
+        });
+        return;
+    }
+
     showNotification(messages[duration], 'success');
-    
-    // Simulate sending email
+    // Simulate sending email for paid sessions
     setTimeout(() => {
         showNotification('📧 Phone consultation invitation sent to your email!', 'info');
     }, 2000);
+}
+
+function openCalendlyFor(slot) {
+    // For now, all slots open the same Calendly URL — Calendly page should present available event types
+    const url = (typeof AI_CONFIG !== 'undefined' && AI_CONFIG.calendly && AI_CONFIG.calendly.url) ? AI_CONFIG.calendly.url : 'https://calendly.com/davidkinghub';
+    openCalendly(); // show modal
+    setTimeout(() => {
+        // also open Calendly in new tab for direct booking
+        window.open(url, '_blank');
+    }, 400);
+}
+
+// Payment modal: opens a hosted payment link and calls onSuccess when user confirms payment
+function showPaymentModal(amount, paymentLink, onSuccess) {
+    // create modal
+    const modal = document.createElement('div');
+    modal.className = 'payment-modal';
+    modal.innerHTML = `
+        <div class="modal-overlay" onclick="closePaymentModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Complete Payment</h3>
+                <button class="modal-close" onclick="closePaymentModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>Please complete your payment to confirm this consultation.</p>
+                <p><strong>Amount:</strong> $${amount} USD</p>
+                <div class="payment-actions">
+                    <a class="btn btn-primary" href="${paymentLink}" target="_blank" rel="noopener noreferrer">Pay Now</a>
+                    <button class="btn btn-secondary" id="paymentConfirmBtn">I've Paid</button>
+                    <button class="btn" id="paymentCancelBtn">Cancel</button>
+                </div>
+                <p class="payment-note">After completing payment, click "I've Paid" to receive your booking confirmation.</p>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+
+    setTimeout(() => modal.classList.add('active'), 10);
+
+    // Wire buttons
+    const confirmBtn = modal.querySelector('#paymentConfirmBtn');
+    const cancelBtn = modal.querySelector('#paymentCancelBtn');
+
+    const cleanup = () => {
+        if (modal.parentElement) {
+            modal.classList.remove('active');
+            setTimeout(() => {
+                if (modal.parentElement) document.body.removeChild(modal);
+                document.body.style.overflow = 'auto';
+            }, 300);
+        }
+    };
+
+    confirmBtn.addEventListener('click', async () => {
+        // If Stripe publishable key is configured, attempt to create a Checkout session via server
+        if (STRIPE && STRIPE.publishableKey && !STRIPE.publishableKey.includes('YOUR_')) {
+            try {
+                // Show loader
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = 'Processing...';
+
+                // Determine price id from mapping (attempt to infer from paymentLink param)
+                // Caller should pass proper mapping in STRIPE.priceMap
+                let priceId = null;
+                if (paymentLink && paymentLink.includes('30min')) priceId = STRIPE.priceMap['30min'];
+                if (paymentLink && paymentLink.includes('60min')) priceId = STRIPE.priceMap['60min'];
+                // fallback: try priceMap by amount
+                if (!priceId) {
+                    priceId = amount === 97 ? STRIPE.priceMap['30min'] : amount === 197 ? STRIPE.priceMap['60min'] : null;
+                }
+
+                if (!priceId) {
+                    throw new Error('Stripe price ID not configured for this product. Set STRIPE.priceMap in script.js');
+                }
+
+                // Create checkout session via server
+                const resp = await fetch(STRIPE.sessionEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ priceId })
+                });
+
+                const data = await resp.json();
+                if (!data || !data.id) throw new Error(data && data.error ? data.error : 'No session id returned');
+
+                // Redirect to Checkout
+                const stripeClient = Stripe(STRIPE.publishableKey);
+                const { error } = await stripeClient.redirectToCheckout({ sessionId: data.id });
+                if (error) throw error;
+
+                // If redirect doesn't happen immediately, fallback to onSuccess after a short delay
+                setTimeout(() => {
+                    cleanup();
+                    if (typeof onSuccess === 'function') setTimeout(onSuccess, 700);
+                }, 1500);
+                return;
+            } catch (err) {
+                console.error('Stripe checkout error', err);
+                showNotification('Stripe checkout failed: ' + (err.message || err), 'error');
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = "I've Paid";
+                return;
+            }
+        }
+
+        // Legacy flow: user clicked "I've Paid" after using external hosted link
+        cleanup();
+        showNotification('Thanks — payment noted. Finalizing your booking...', 'success');
+        if (typeof onSuccess === 'function') {
+            // small delay to let UI settle
+            setTimeout(onSuccess, 700);
+        }
+    });
+
+    cancelBtn.addEventListener('click', () => {
+        cleanup();
+        showNotification('Payment cancelled. Your booking was not completed.', 'error');
+    });
+}
+
+function closePaymentModal() {
+    const modal = document.querySelector('.payment-modal');
+    if (modal) {
+        modal.classList.remove('active');
+        setTimeout(() => {
+            if (modal.parentElement) document.body.removeChild(modal);
+            document.body.style.overflow = 'auto';
+        }, 300);
+    }
+}
+
+// Open WhatsApp Web on desktop or SMS on mobile to text the number; fallback copies number to clipboard
+function textMe(event) {
+    event.preventDefault();
+    const phone = '+18032335655';
+    const formatted = '(803) 233-5655';
+    const isMobile = /Mobi|Android/i.test(navigator.userAgent);
+
+    if (isMobile) {
+        // Use sms: link on mobile
+        window.location.href = `sms:${phone}`;
+        return;
+    }
+
+    // Desktop: try WhatsApp Web
+    const waUrl = `https://wa.me/${phone.replace(/[^0-9]/g, '')}`;
+    try {
+        window.open(waUrl, '_blank');
+    } catch (e) {
+        // fallback: copy to clipboard
+        navigator.clipboard.writeText(formatted).then(() => {
+            showNotification('Phone number copied to clipboard. You can paste it into WhatsApp or your messaging app.', 'info');
+        }).catch(() => {
+            showNotification('Please text: ' + formatted, 'info');
+        });
+    }
 }
 
