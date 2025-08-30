@@ -1891,6 +1891,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const scIframe = document.getElementById('scPlayer');
     const fmToggleEl = document.getElementById('fmToggle');
     if (!scIframe || !fmToggleEl) return;
+    // Ensure the toggle pulses to attract attention continuously
+    try { fmToggleEl.classList.add('pulse'); } catch(e){}
     try {
         scWidget = SC.Widget(scIframe);
         // Try to play automatically. Browsers likely block autoplay with sound; we attempt and if blocked, show glow.
