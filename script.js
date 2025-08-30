@@ -43,6 +43,12 @@ const STRIPE = {
     }
 };
 
+// SoundCloud helper configuration: provide a clientId here if you have one.
+const SOUND_CLOUD = {
+    clientId: '', // Optional: set your SoundCloud client_id to fetch tracks and their play counts
+    profileUrl: 'https://soundcloud.com/musicking_zaydaking'
+};
+
 // EmailJS initialization removed - using direct email solution
 
 // Enhanced Service Information with AI Responses
@@ -1814,7 +1820,10 @@ const floatingMusicStyles = `
     /* position the widget above the chat bubble (chat bubble is typically bottom-right) */
     .floating-music { position: fixed; right: 18px; bottom: 100px; z-index: 13000; }
     .fm-toggle { background:#111; color:#fff; border:none; width:56px; height:56px; border-radius:50%; font-size:22px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,0.35); transition: box-shadow 0.25s ease, transform 0.12s ease; }
-    .fm-toggle.glow { box-shadow: 0 0 18px rgba(255,85,0,0.85), 0 6px 20px rgba(0,0,0,0.35); transform: translateY(-2px); }
+    /* Continuous pulse + glow to attract attention */
+    .fm-toggle.pulse { animation: fmPulse 1.8s infinite ease-in-out; }
+    .fm-toggle.glow { box-shadow: 0 0 28px rgba(255,85,0,0.95), 0 8px 28px rgba(0,0,0,0.35); transform: translateY(-2px); }
+    @keyframes fmPulse { 0% { transform: translateY(0) scale(1); box-shadow:0 6px 18px rgba(0,0,0,0.35);} 50% { transform: translateY(-3px) scale(1.04); box-shadow:0 0 40px rgba(255,120,40,0.95);} 100% { transform: translateY(0) scale(1); box-shadow:0 6px 18px rgba(0,0,0,0.35);} }
     .fm-panel { width:320px; max-width:calc(100vw - 40px); background:var(--card-bg); border-radius:12px; box-shadow:var(--shadow-xl); overflow:hidden; }
     .fm-header { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-bottom:1px solid var(--border-color); }
     .fm-close { background:transparent; border:none; font-size:16px; cursor:pointer; }
@@ -1875,6 +1884,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // SoundCloud widget autoplay handling: create widget and try play; if blocked, show glow to prompt user
 let scWidget = null;
+// Ordered list of SoundCloud track IDs (or track URLs) to play, populated by fetchTopTracksWhenAvailable()
+let scTopTracks = [];
+let scCurrentIndex = 0;
 document.addEventListener('DOMContentLoaded', () => {
     const scIframe = document.getElementById('scPlayer');
     const fmToggleEl = document.getElementById('fmToggle');
@@ -1884,6 +1896,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Try to play automatically. Browsers likely block autoplay with sound; we attempt and if blocked, show glow.
         scWidget.bind(SC.Widget.Events.READY, function() {
             scWidget.play();
+            // After ready, try to fetch and order top tracks if possible
+            fetchTopTracksWhenAvailable().catch(err => console.warn('Top tracks fetch failed', err));
             // After short delay, check if playing
             setTimeout(async () => {
                 try {
@@ -1909,9 +1923,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (playAllBtn) {
             playAllBtn.addEventListener('click', async () => {
                 try {
-                    // For SoundCloud: attempt to seek to 0 and play
-                    scWidget.seekTo(0);
-                    scWidget.play();
+                    // If we have a top-tracks list, load the first track and play in order
+                    if (scTopTracks && scTopTracks.length > 0) {
+                        scCurrentIndex = 0;
+                        loadAndPlaySCTrack(scTopTracks[scCurrentIndex]);
+                    } else {
+                        // Fallback: attempt to seek to 0 and play the embedded profile player
+                        scWidget.seekTo(0);
+                        scWidget.play();
+                    }
                     // open the panel if closed
                     const panel = document.getElementById('fmPanel'); if (panel && panel.style.display === 'none') panel.style.display = 'block';
                 } catch (e) { console.warn('Play All failed', e); }
@@ -1921,15 +1941,77 @@ document.addEventListener('DOMContentLoaded', () => {
         if (skipBtn) {
             skipBtn.addEventListener('click', async () => {
                 try {
-                    // SoundCloud doesn't expose playlist skipping via widget for profile player reliably.
-                    // As a best-effort, advance by 30000ms (30s) to skip ahead. If you want track-level skip, use a playlist embed with track IDs.
-                    scWidget.getPosition(function(pos) {
-                        scWidget.seekTo(pos + 30000);
-                    });
+                    // If we have an ordered track list, advance to the next track and load it
+                    if (scTopTracks && scTopTracks.length > 0) {
+                        scCurrentIndex = (scCurrentIndex + 1) % scTopTracks.length;
+                        loadAndPlaySCTrack(scTopTracks[scCurrentIndex]);
+                    } else {
+                        // Best-effort: advance by 30s in the current player
+                        scWidget.getPosition(function(pos) {
+                            scWidget.seekTo(pos + 30000);
+                        });
+                    }
                 } catch (e) { console.warn('Skip failed', e); }
             });
         }
 });
+
+/**
+ * Try to fetch the user's uploaded/tracks list from SoundCloud and build an array
+ * ordered by playback_count (most popular first). Requires SOUND_CLOUD.clientId to be set.
+ * If clientId is not set or the fetch fails, we silently skip and keep using the profile embed.
+ */
+async function fetchTopTracksWhenAvailable() {
+    if (!SOUND_CLOUD.clientId) return;
+    try {
+        // Resolve the profile to user ID
+        const resolveUrl = `https://api-v2.soundcloud.com/resolve?url=${encodeURIComponent(SOUND_CLOUD.profileUrl)}&client_id=${SOUND_CLOUD.clientId}`;
+        const res = await fetch(resolveUrl);
+        if (!res.ok) throw new Error('Profile resolve failed');
+        const profile = await res.json();
+        const userId = profile && profile.id;
+        if (!userId) throw new Error('No user id');
+
+        // Fetch tracks for the user (paginated). We'll fetch first 200 for practical purposes.
+        const tracksUrl = `https://api-v2.soundcloud.com/users/${userId}/tracks?limit=200&client_id=${SOUND_CLOUD.clientId}`;
+        const tRes = await fetch(tracksUrl);
+        if (!tRes.ok) throw new Error('Tracks fetch failed');
+        const tracks = await tRes.json();
+        if (!Array.isArray(tracks) || tracks.length === 0) throw new Error('No tracks');
+
+        // Sort by playback_count (most popular first). Some tracks have 'playback_count' or 'playback_count' nested
+        scTopTracks = tracks.slice().sort((a,b) => (b.playback_count || b.playback_count || 0) - (a.playback_count || a.playback_count || 0)).map(t => t.permalink_url);
+
+        // If we have tracks, wire the widget to advance to the next track when a track finishes
+        if (scTopTracks.length > 0 && scWidget) {
+            scWidget.bind(SC.Widget.Events.FINISH, function() {
+                scCurrentIndex = (scCurrentIndex + 1) % scTopTracks.length;
+                loadAndPlaySCTrack(scTopTracks[scCurrentIndex]);
+            });
+        }
+    } catch (e) {
+        console.warn('fetchTopTracksWhenAvailable error', e);
+    }
+}
+
+// Load a specific SoundCloud track URL into the widget (replace iframe src) and play
+function loadAndPlaySCTrack(trackUrl) {
+    if (!trackUrl) return;
+    const scIframe = document.getElementById('scPlayer');
+    if (!scIframe) return;
+    try {
+        // Use widget.load when available; this will replace the current track
+        if (scWidget && typeof scWidget.load === 'function') {
+            scWidget.load(trackUrl, { auto_play: true });
+        } else {
+            // Fallback: update iframe src directly with auto_play param
+            const newSrc = `https://w.soundcloud.com/player/?url=${encodeURIComponent(trackUrl)}&color=%23ff5500&auto_play=true&hide_related=false&show_comments=false&show_user=true&show_reposts=false&show_teaser=true`;
+            scIframe.src = newSrc;
+            // Recreate widget object after a short delay
+            setTimeout(() => { try { scWidget = SC.Widget(scIframe); } catch(e){} }, 800);
+        }
+    } catch (e) { console.warn('loadAndPlaySCTrack error', e); }
+}
 
 function toggleVoiceAgent() {
     if (!voiceAgent) return;
