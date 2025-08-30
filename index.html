@@ -21,8 +21,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
     <!-- AI Chat Integration -->
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-    <!-- SoundCloud Widget API (for programmatic control) -->
-    <script src="https://w.soundcloud.com/player/api.js"></script>
     <!-- Stripe.js (for client-side redirectToCheckout when configured) -->
     <script src="https://js.stripe.com/v3/"></script>
 </head>
@@ -48,16 +46,6 @@
                 <button id="goLiveBtn" class="btn btn-primary" style="flex:1">Go Live</button>
                 <button id="endLiveBtn" class="btn" style="flex:1">End Live</button>
             </div>
-            <div style="margin-top:10px; border-top:1px dashed rgba(255,255,255,0.04); padding-top:10px;">
-                <h4 style="margin:6px 0 8px 0; font-size:1rem">SoundCloud</h4>
-                <label style="font-size:0.9rem">SoundCloud client_id</label>
-                <input id="scClientIdInput" type="text" placeholder="Enter SoundCloud client_id" style="width:100%; margin-bottom:6px;" />
-                <div style="display:flex; gap:8px;">
-                    <button id="saveScClientBtn" class="btn btn-primary" style="flex:1">Save client_id</button>
-                    <button id="clearScClientBtn" class="btn" style="flex:1">Clear</button>
-                </div>
-                <p style="font-size:0.8rem; color:var(--text-secondary); margin-top:8px">Paste your SoundCloud API client_id to enable top-tracks fetching and rotation without editing code.</p>
-            </div>
             <p style="font-size:0.8rem; color:var(--text-secondary); margin-top:8px">Tip: add <code>?admin=1</code> to the URL to show this control. For automatic detection, I can add API-based checks (requires API keys).</p>
         </div>
     </div>
@@ -67,30 +55,6 @@
             <div class="nav-logo">
                 <i class="fas fa-crown"></i>
                 <span>The Billion Dollar Hub</span>
-            </div>
-            <!-- Top connect icons (inserted between logo and nav links) -->
-            <div class="top-socials" aria-hidden="false" style="display:flex; gap:8px; align-items:center; margin-left:12px;">
-                <a class="social-icon" href="https://www.facebook.com/isaiahd226/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,0.02); color:#cbd5e1; text-decoration:none; border:1px solid rgba(255,255,255,0.03);">
-                    <i class="fab fa-facebook-f"></i>
-                </a>
-                <a class="social-icon" href="https://x.com/MusicKingD17424" target="_blank" rel="noopener noreferrer" aria-label="X" title="X" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,0.02); color:#cbd5e1; text-decoration:none; border:1px solid rgba(255,255,255,0.03);">
-                    <i class="fab fa-twitter"></i>
-                </a>
-                <a class="social-icon" href="https://www.instagram.com/musicking_davidking/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,0.02); color:#cbd5e1; text-decoration:none; border:1px solid rgba(255,255,255,0.03);">
-                    <i class="fab fa-instagram"></i>
-                </a>
-                <a class="social-icon" href="https://www.twitch.tv/mkdavidking" target="_blank" rel="noopener noreferrer" aria-label="Twitch" title="Twitch" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,0.02); color:#cbd5e1; text-decoration:none; border:1px solid rgba(255,255,255,0.03);">
-                    <i class="fab fa-twitch"></i>
-                </a>
-                <a class="social-icon" href="https://www.tiktok.com/@musicking_davidking?lang=en" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,0.02); color:#cbd5e1; text-decoration:none; border:1px solid rgba(255,255,255,0.03);">
-                    <i class="fab fa-tiktok"></i>
-                </a>
-                <a class="social-icon" href="https://www.linkedin.com/in/davidkingcreate/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,0.02); color:#cbd5e1; text-decoration:none; border:1px solid rgba(255,255,255,0.03);">
-                    <i class="fab fa-linkedin-in"></i>
-                </a>
-                <a class="social-icon" href="https://www.youtube.com/@MusickingDavidKing" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube" style="display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,0.02); color:#cbd5e1; text-decoration:none; border:1px solid rgba(255,255,255,0.03);">
-                    <i class="fab fa-youtube"></i>
-                </a>
             </div>
             <div class="nav-menu">
                 <a href="#home" class="nav-link">Home</a>
@@ -417,8 +381,10 @@
                     <h2>Ready to Begin Your Journey?</h2>
                     <p>Connect with The Billion Dollar Hub and discover how we can serve you with excellence and Kingdom purpose.</p>
                     
-                    <div id="profileContainer" class="profile-container">
-                        <img id="profileImage" alt="David King" src="assets/profile-8k.jpg" style="max-width:640px; width:100%; height:auto; border-radius:8px; display:block; margin-top:10px;" />
+                    <div id="profileUpscaler" class="profile-upscaler">
+                        <div class="upscaler-preview">
+                            <img id="profileImage" alt="Profile" src="assets/profile-8k.jpg" style="max-width:640px; width:100%; height:auto; border-radius:8px; display:block; margin-top:10px;" />
+                        </div>
                     </div>
 
                     <div class="contact-methods">
@@ -711,27 +677,11 @@
                 <button id="fmClose" class="fm-close" aria-label="Close">✕</button>
             </div>
             <div class="fm-body">
-                <div class="fm-controls" style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
-                    <button id="fmPlayAll" class="fm-btn">Play All</button>
-                    <button id="fmSkip" class="fm-btn">Skip</button>
-                    <div style="flex:1"></div>
-                    <a id="followSC" class="fm-link" href="https://soundcloud.com/musicking_zaydaking" target="_blank" rel="noopener noreferrer">Follow on SoundCloud</a>
-                    <a id="followApple" class="fm-link" href="https://music.apple.com/us/album/runnin-feat-zee-single/1728725819" target="_blank" rel="noopener noreferrer" style="margin-left:8px">Follow on Apple Music</a>
-                </div>
-                <div style="margin-bottom:8px; font-weight:600;">SoundCloud</div>
-                <iframe id="scPlayer" title="SoundCloud player small" width="100%" height="120" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/musicking_zaydaking&color=%23ff5500&auto_play=true&hide_related=false&show_comments=false&show_user=true&show_reposts=false&show_teaser=true"></iframe>
-                <div style="height:10px"></div>
-                <div class="fm-controls" style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
-                    <a id="followSpotify" class="fm-link" href="https://open.spotify.com/artist/7kUjJMpqGhH9i7cZ9n2mv3" target="_blank" rel="noopener noreferrer">Follow on Spotify</a>
-                </div>
-                <div style="margin-bottom:6px; font-weight:600;">Spotify</div>
+                <div style="margin-bottom:8px;"><a href="https://soundcloud.com/musicking_zaydaking" target="_blank" rel="noopener noreferrer">SoundCloud</a></div>
+                <iframe title="SoundCloud player small" width="100%" height="120" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/musicking_zaydaking&color=%23ff5500&auto_play=false&hide_related=false&show_comments=false&show_user=true&show_reposts=false&show_teaser=true"></iframe>
+                <div style="height:8px"></div>
+                <div><a href="https://open.spotify.com/artist/7kUjJMpqGhH9i7cZ9n2mv3" target="_blank" rel="noopener noreferrer">Spotify</a></div>
                 <iframe title="Spotify player small" src="https://open.spotify.com/embed/artist/7kUjJMpqGhH9i7cZ9n2mv3" width="100%" height="120" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>
-                <div style="height:10px"></div>
-                <div class="fm-controls" style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
-                    <a id="followAppleSmall" class="fm-link" href="https://music.apple.com/us/album/runnin-feat-zee-single/1728725819" target="_blank" rel="noopener noreferrer">Open in Apple Music</a>
-                </div>
-                <div style="margin-bottom:6px; font-weight:600;">Apple Music</div>
-                <iframe title="Apple Music player small" allow="autoplay *; encrypted-media *;" frameborder="0" height="120" style="width:100%;" sandbox="allow-scripts allow-same-origin allow-forms" src="https://embed.music.apple.com/us/album/runnin-feat-zee-single/1728725819"></iframe>
             </div>
         </div>
     </div>
