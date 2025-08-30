@@ -1811,8 +1811,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Floating music widget styles (appended to injected styles)
 const floatingMusicStyles = `
-    .floating-music { position: fixed; right: 18px; bottom: 18px; z-index: 13000; }
-    .fm-toggle { background:#111; color:#fff; border:none; width:52px; height:52px; border-radius:50%; font-size:20px; cursor:pointer; box-shadow:var(--shadow-lg); }
+    /* position the widget above the chat bubble (chat bubble is typically bottom-right) */
+    .floating-music { position: fixed; right: 18px; bottom: 100px; z-index: 13000; }
+    .fm-toggle { background:#111; color:#fff; border:none; width:56px; height:56px; border-radius:50%; font-size:22px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,0.35); transition: box-shadow 0.25s ease, transform 0.12s ease; }
+    .fm-toggle.glow { box-shadow: 0 0 18px rgba(255,85,0,0.85), 0 6px 20px rgba(0,0,0,0.35); transform: translateY(-2px); }
     .fm-panel { width:320px; max-width:calc(100vw - 40px); background:var(--card-bg); border-radius:12px; box-shadow:var(--shadow-xl); overflow:hidden; }
     .fm-header { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-bottom:1px solid var(--border-color); }
     .fm-close { background:transparent; border:none; font-size:16px; cursor:pointer; }
@@ -1835,6 +1837,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (fmPanel.style.display === 'none' || fmPanel.style.display === '') {
             fmPanel.style.display = 'block';
             fmToggle.setAttribute('aria-label', 'Close music player');
+            // when opened, un-pause or play SoundCloud via widget API
+            try { if (scWidget) scWidget.play(); } catch(e){}
         } else {
             fmPanel.style.display = 'none';
             fmToggle.setAttribute('aria-label', 'Open music player');
@@ -1863,6 +1867,37 @@ document.addEventListener('DOMContentLoaded', () => {
         floating.style.bottom = Math.max(8, origBottom + dy) + 'px';
     });
     window.addEventListener('mouseup', () => { isDragging = false; document.body.style.userSelect = 'auto'; });
+});
+
+// SoundCloud widget autoplay handling: create widget and try play; if blocked, show glow to prompt user
+let scWidget = null;
+document.addEventListener('DOMContentLoaded', () => {
+    const scIframe = document.getElementById('scPlayer');
+    const fmToggleEl = document.getElementById('fmToggle');
+    if (!scIframe || !fmToggleEl) return;
+    try {
+        scWidget = SC.Widget(scIframe);
+        // Try to play automatically. Browsers likely block autoplay with sound; we attempt and if blocked, show glow.
+        scWidget.bind(SC.Widget.Events.READY, function() {
+            scWidget.play();
+            // After short delay, check if playing
+            setTimeout(async () => {
+                try {
+                    const state = await new Promise(res => scWidget.isPaused(function(paused){ res(!paused); }));
+                    // If not playing, show glow to indicate user should interact
+                    if (!state) fmToggleEl.classList.add('glow');
+                } catch(e) {
+                    fmToggleEl.classList.add('glow');
+                }
+            }, 800);
+        });
+    } catch (e) {
+        // If widget API not available, fallback to showing glow
+        fmToggleEl.classList.add('glow');
+    }
+
+    // When user interacts with toggle, remove glow
+    fmToggleEl.addEventListener('click', () => { fmToggleEl.classList.remove('glow'); });
 });
 
 function toggleVoiceAgent() {
