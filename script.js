@@ -1925,8 +1925,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const scIframe = document.getElementById('scPlayer');
     const fmToggleEl = document.getElementById('fmToggle');
     if (!scIframe || !fmToggleEl) return;
-    // Ensure the toggle pulses to attract attention continuously
-    try { fmToggleEl.classList.add('pulse'); } catch(e){}
+    // Ensure the toggle pulses to attract attention continuously unless the user already interacted
+    try {
+        const interacted = localStorage.getItem('fmToggleInteracted') === '1';
+        if (!interacted) fmToggleEl.classList.add('pulse');
+    } catch(e){}
     try {
         scWidget = SC.Widget(scIframe);
         // Try to play automatically. Browsers likely block autoplay with sound; we attempt and if blocked, show glow.
@@ -1951,7 +1954,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // When user interacts with toggle, remove glow
-    fmToggleEl.addEventListener('click', () => { fmToggleEl.classList.remove('glow'); });
+    fmToggleEl.addEventListener('click', () => {
+        fmToggleEl.classList.remove('glow');
+        fmToggleEl.classList.remove('pulse');
+        try { localStorage.setItem('fmToggleInteracted', '1'); } catch(e){}
+    });
+    // Also treat keyboard Enter/Space as interaction for accessibility
+    fmToggleEl.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+            fmToggleEl.classList.remove('glow');
+            fmToggleEl.classList.remove('pulse');
+            try { localStorage.setItem('fmToggleInteracted', '1'); } catch(e){}
+        }
+    });
 
         // Implement Play All and Skip
         const playAllBtn = document.getElementById('fmPlayAll');
