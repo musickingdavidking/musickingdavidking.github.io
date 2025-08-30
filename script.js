@@ -1819,6 +1819,10 @@ const floatingMusicStyles = `
     .fm-header { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-bottom:1px solid var(--border-color); }
     .fm-close { background:transparent; border:none; font-size:16px; cursor:pointer; }
     .fm-body { padding:10px; }
+    .fm-btn { background: #ff5500; color: #fff; border: none; padding:8px 10px; border-radius:6px; cursor:pointer; font-weight:600; }
+    .fm-btn:hover { filter:brightness(0.95); }
+    .fm-link { color: var(--accent-primary); font-weight:600; text-decoration:none; }
+    .fm-link:hover { text-decoration:underline; }
     @media (max-width:600px) { .fm-panel { width:92vw; right:4vw; bottom:80px; } }
 `;
 
@@ -1898,6 +1902,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // When user interacts with toggle, remove glow
     fmToggleEl.addEventListener('click', () => { fmToggleEl.classList.remove('glow'); });
+
+        // Implement Play All and Skip
+        const playAllBtn = document.getElementById('fmPlayAll');
+        const skipBtn = document.getElementById('fmSkip');
+        if (playAllBtn) {
+            playAllBtn.addEventListener('click', async () => {
+                try {
+                    // For SoundCloud: attempt to seek to 0 and play
+                    scWidget.seekTo(0);
+                    scWidget.play();
+                    // open the panel if closed
+                    const panel = document.getElementById('fmPanel'); if (panel && panel.style.display === 'none') panel.style.display = 'block';
+                } catch (e) { console.warn('Play All failed', e); }
+            });
+        }
+
+        if (skipBtn) {
+            skipBtn.addEventListener('click', async () => {
+                try {
+                    // SoundCloud doesn't expose playlist skipping via widget for profile player reliably.
+                    // As a best-effort, advance by 30000ms (30s) to skip ahead. If you want track-level skip, use a playlist embed with track IDs.
+                    scWidget.getPosition(function(pos) {
+                        scWidget.seekTo(pos + 30000);
+                    });
+                } catch (e) { console.warn('Skip failed', e); }
+            });
+        }
 });
 
 function toggleVoiceAgent() {
