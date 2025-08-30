@@ -43,11 +43,14 @@ const STRIPE = {
     }
 };
 
-// SoundCloud helper configuration: provide a clientId here if you have one.
-const SOUND_CLOUD = {
-    clientId: '', // Optional: set your SoundCloud client_id to fetch tracks and their play counts
-    profileUrl: 'https://soundcloud.com/musicking_zaydaking'
-};
+// SoundCloud helper configuration: can be set via admin UI; fallback reads from localStorage
+const SOUND_CLOUD = (function(){
+    const stored = localStorage.getItem('SOUND_CLOUD_CLIENT_ID');
+    return {
+        clientId: stored || '',
+        profileUrl: 'https://soundcloud.com/musicking_zaydaking'
+    };
+})();
 
 // EmailJS initialization removed - using direct email solution
 
@@ -292,7 +295,38 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Initialize live notification admin if requested via URL
     initializeLiveAdmin();
+    // Initialize soundcloud admin wiring if present
+    try { initializeSoundCloudAdmin(); } catch(e) { /* ignore */ }
 });
+
+// Admin wiring for saving/clearing SoundCloud client_id from the live admin panel
+function initializeSoundCloudAdmin() {
+    const input = document.getElementById('scClientIdInput');
+    const saveBtn = document.getElementById('saveScClientBtn');
+    const clearBtn = document.getElementById('clearScClientBtn');
+    if (!input || !saveBtn || !clearBtn) return;
+
+    // Pre-fill with existing value
+    const existing = localStorage.getItem('SOUND_CLOUD_CLIENT_ID') || '';
+    input.value = existing;
+
+    saveBtn.addEventListener('click', () => {
+        const v = input.value.trim();
+        if (!v) { showNotification('Please enter a client_id first', 'error'); return; }
+        localStorage.setItem('SOUND_CLOUD_CLIENT_ID', v);
+        SOUND_CLOUD.clientId = v;
+        showNotification('SoundCloud client_id saved. Fetching top tracks...', 'success');
+        // Trigger a fetch of top tracks now that client_id is available
+        try { fetchTopTracksWhenAvailable(); } catch(e) { console.warn(e); }
+    });
+
+    clearBtn.addEventListener('click', () => {
+        localStorage.removeItem('SOUND_CLOUD_CLIENT_ID');
+        input.value = '';
+        SOUND_CLOUD.clientId = '';
+        showNotification('SoundCloud client_id cleared', 'info');
+    });
+}
 
 // Live notification functions
 function showLiveNotification(platform, url, message) {
