@@ -1990,6 +1990,40 @@ async function fetchTopTracksWhenAvailable() {
                 scCurrentIndex = (scCurrentIndex + 1) % scTopTracks.length;
                 loadAndPlaySCTrack(scTopTracks[scCurrentIndex]);
             });
+
+            // Choose which track to start with on this page load.
+            // Prefer rotating through tracks using localStorage so visitors see different songs each load.
+            try {
+                const stored = localStorage.getItem('scLastIndex');
+                let nextIndex = 0;
+                if (stored !== null) {
+                    const last = parseInt(stored, 10);
+                    if (!isNaN(last) && last >= 0) {
+                        nextIndex = (last + 1) % scTopTracks.length;
+                    } else {
+                        nextIndex = Math.floor(Math.random() * scTopTracks.length);
+                    }
+                } else {
+                    // no stored index, pick a random one to start
+                    nextIndex = Math.floor(Math.random() * scTopTracks.length);
+                }
+                scCurrentIndex = nextIndex;
+                // persist the index so next load advances
+                localStorage.setItem('scLastIndex', String(scCurrentIndex));
+                // Load and play the selected track
+                loadAndPlaySCTrack(scTopTracks[scCurrentIndex]);
+            } catch (e) {
+                console.warn('Error selecting initial SC track', e);
+            }
+        } else {
+            // No track list available: attempt a random seek in the profile player to create variety
+            if (scWidget) {
+                try {
+                    const randomMs = Math.floor(Math.random() * 120000); // random up to 2 minutes
+                    scWidget.seekTo(randomMs);
+                    scWidget.play();
+                } catch (e) { /* ignore */ }
+            }
         }
     } catch (e) {
         console.warn('fetchTopTracksWhenAvailable error', e);
